@@ -10,6 +10,15 @@ M5Stack Tab5（ESP32-P4）で SIMH により MicroVAX II（KA630）をエミュ�
 - [ソース構成・上流ソースの取得・開発引き継ぎ（日本語／English）](docs/SOURCE.md)
 - [ライセンスと著作権](LICENSE.md) / [第三者クレジット](THIRD_PARTY_NOTICES.md)
 
+
+### 開発引き継ぎ・公開判定（2026-12-20 追記）
+
+- [開発共通規約・公開範囲（rule.txt）](rule.txt)
+- [実装・検証・未解決事項と次工程（bsd.txt）](bsd.txt)
+- [公開前チェックリスト](docs/RELEASE_CHECKLIST.md)
+
+公開版にはSIMH由来の移植コードとbsdM5アプリケーションの実ファイルがありますが、NuttX本体のTab5移植差分、ゲストBSDディスクおよびROMは含まれません。公開状態を「ビルド成功／実機確認済み」と誤認しないよう、ホストテスト、過去の実機報告、今回の未検証項目を分けて記録しています。
+
 ### 開発状況
 
 - MicroVAX II の実命令エミュレーション、RQ/MSCP ディスク、XQ/DEQNA 相当のゲスト Ethernet。
