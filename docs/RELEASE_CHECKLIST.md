@@ -1,0 +1,32 @@
+# bsdM5 public release checklist / 公開チェックリスト
+
+**Current state:** R42 source preview only. This list is not a claim of release readiness.
+
+## Documentation / provenance
+- [x] Public application and SIMH port code deposited
+- [x] Open SIMH source pinned by Git commit and Git object manifest
+- [x] User-facing network instructions and disk-source reference
+- [x] Third-party attribution and license guide
+- [x] Development rule and handoff ledger
+- [ ] Every file classified by origin, rightsholder, and license; resolve unlicensed/ambiguous cases
+- [ ] ROM/guest disk legal review performed separately; do not distribute unless permitted
+
+## Build closure
+- [ ] Apache NuttX platform/board modifications conform to NuttX coding rules
+- [ ] Exact toolchain, NuttX/Apps and ESP32-P4 board integration revisions pinned
+- [ ] All upstream code/headers legally and technically available to build
+- [ ] Clean source-stage and host tests run and logged against published ref
+- [ ] Complete cross-build and link pass reproducibly from permitted sources
+- [ ] Flash image layout and APP-only procedure documented after verifying actual partition map
+
+## Hardware verification (individual PASS evidence required)
+- [ ] Tab5 boots published build into actual 4.3BSD shell
+- [ ] MicroVAX CPU/MMU/clock/console, RQ/MSCP and guest disk read-only verified
+- [ ] RAM-COW writes visible to guest; source disk unchanged; reset behavior confirmed
+- [ ] LCD 1280x720 terminal; A164/USB key, Shift and symbol mapping
+- [ ] C6 Wi-Fi scan, credentials, DHCP and disconnect/reconnect
+- [ ] BSD qe0, 10.88.0.1 gateway, external IP NAT44 and packet-loss measurement
+- [ ] Network security documentation remains accurate: no inbound exposure, Telnet plaintext
+- [ ] No SD writes, flashing or other destructive actions during documentation-only checks
+
+Every checked item must refer to a reproducible test, log, commit and hardware identifier; past versions are historical evidence only.
