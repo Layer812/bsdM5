@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+build/
+stage/
+NEW_SD_FILES/
+*.bin
+*.elf
+*.map
+*.dsk
+*.DSK
+*.tap
+*.TAP
+*.xz
+*_bin.h
+*_rom.h
+*_bootrom.h

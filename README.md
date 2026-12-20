@@ -1,5 +1,29 @@
-# bsdM5
+# bsdM5 — 4.3BSD on M5Stack Tab5
 
-M5Stack Tab5 / SIMH / 4.3BSD Quasijarus. Public application source preview.
+M5Stack Tab5（ESP32-P4）で SIMH により MicroVAX II（KA630）をエミュレートし、4.3BSD Quasijarus を動かすプロジェクトです。Tab5 の液晶・キーボードを端末として利用し、ESP32-C6 経由の Wi-Fi から BSD ゲストの外向きネットワーク接続を行います。
 
-The bsdM5-specific NuttX platform will be published after coding-standard compliance.
+**現在の公開範囲：R42 を基にしたアプリケーション／SIMH 移植ソースのプレビュー（2026-12-20）。** bsdM5 用に変更した NuttX 本体・Tab5 ボードサポートは Apache NuttX のコーディング規約に準拠するよう整備した後に公開予定です。上流の Apache NuttX 自体は既に公開されています。このリポジトリだけで実機用ファームウェアを完成・書き込みできる状態ではありません。
+
+## 利用案内
+
+- [使い方・ネット接続・SDカードとBSDディスクの準備（日本語／English）](docs/USER_GUIDE.md)
+- [ソース構成・上流ソースの取得・開発引き継ぎ（日本語／English）](docs/SOURCE.md)
+- [ライセンスと著作権](LICENSE.md) / [第三者クレジット](THIRD_PARTY_NOTICES.md)
+
+### 開発状況
+
+- MicroVAX II の実命令エミュレーション、RQ/MSCP ディスク、XQ/DEQNA 相当のゲスト Ethernet。
+- Tab5 液晶（横1280×720、VT100端末）、A164 キーボードと USB HID キーボード対応（USBの全キー実機確認は未完了）。
+- 元ディスクを読み取り専用で開き、書き込みは揮発性 RAM-COW に保持。
+- Wi-Fi SSID 選択、DHCP、ゲスト TAP/NAT44、BSD 設定マクロ。外部ネットワーク接続の実機確認歴がありますが、パケット損失の改善・再検証は継続中。
+- R42 は PC シリアル操作に依存しないスタンドアロン操作を目指した統合版です。全機能の実機回帰試験と公開ソースからの完全ビルドは未完了です。
+
+ファームウェアバイナリ、BSD ディスクイメージ、ROM データ、NuttX 本体の移植差分は同梱しません。
+
+## English
+
+bsdM5 runs 4.3BSD Quasijarus on M5Stack Tab5 (ESP32-P4) using SIMH's MicroVAX II emulation. The local LCD and keyboards act as a terminal; outbound guest networking uses the ESP32-C6 Wi-Fi connection.
+
+This is an R42-based **application and SIMH port source preview**, dated 2026-12-20. The bsdM5-specific NuttX core/board port will be published after it complies with Apache NuttX coding standards. Upstream Apache NuttX is already public. This repository is not yet a standalone firmware build or flash package.
+
+See the [user guide](docs/USER_GUIDE.md), [source and development guide](docs/SOURCE.md), [licensing](LICENSE.md), and [third-party notices](THIRD_PARTY_NOTICES.md). Disk images, ROMs, firmware binaries and the modified NuttX platform are not distributed here. Guest networking has worked in earlier hardware tests; USB keyboard coverage, network stability and R42 full hardware regression remain open.

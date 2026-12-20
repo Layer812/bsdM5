@@ -1,0 +1,421 @@
+{
+  "format": "bsdM5-r42-source-closure-1",
+  "upstream": {
+    "repository": "https://github.com/open-simh/simh",
+    "commit": "87eb7d5e96f9ce0ee6ac183e20160e5c486b0712"
+  },
+  "native_translation_units": [
+    "native/vax_cpu_nuttx.c",
+    "upstream/VAX/vax_cpu1.c",
+    "upstream/VAX/vax_fpa.c",
+    "upstream/VAX/vax_cis.c",
+    "upstream/VAX/vax_octa.c",
+    "upstream/VAX/vax_cmode.c",
+    "upstream/VAX/vax_mmu.c",
+    "upstream/VAX/vax_sys.c",
+    "upstream/VAX/vax_syscm.c",
+    "upstream/VAX/vax_watch.c",
+    "native/vax630_stddev_nuttx.c",
+    "native/simhp4_vax630_sysdev_esp_r14h.c",
+    "native/simhp4_vax630_io_esp_r14e.c",
+    "native/vax_syslist_nuttx.c",
+    "upstream/VAX/vax_va.c",
+    "upstream/VAX/vax_vc.c",
+    "upstream/VAX/vax_lk.c",
+    "upstream/VAX/vax_vs.c",
+    "upstream/VAX/vax_2681.c",
+    "upstream/VAX/vax_gpx.c",
+    "upstream/PDP11/pdp11_rl.c",
+    "native/rq_nuttx.c",
+    "upstream/PDP11/pdp11_ts.c",
+    "upstream/PDP11/pdp11_dz.c",
+    "upstream/PDP11/pdp11_lp.c",
+    "upstream/PDP11/pdp11_tq.c",
+    "native/pdp11_xq_nuttx.c",
+    "upstream/PDP11/pdp11_vh.c",
+    "upstream/PDP11/pdp11_cr.c",
+    "upstream/PDP11/pdp11_td.c",
+    "upstream/PDP11/pdp11_io_lib.c",
+    "upstream/PDP11/pdp11_dup.c",
+    "upstream/scp.c",
+    "app/bsd_nuttx_scp_spawn.c",
+    "upstream/sim_card.c",
+    "native/sim_console_nuttx.c",
+    "upstream/sim_disk.c",
+    "upstream/sim_ether.c",
+    "upstream/sim_fio.c",
+    "upstream/sim_imd.c",
+    "upstream/sim_scsi.c",
+    "upstream/sim_serial.c",
+    "app/bsd_nuttx_sock_disabled.c",
+    "upstream/sim_tape.c",
+    "upstream/sim_timer.c",
+    "upstream/sim_tmxr.c",
+    "upstream/sim_video.c"
+  ],
+  "external_files": [
+    {
+      "path": "PDP11/pdp11_cpumod.h",
+      "blob": "521922f0d3a6fc51499d30a416621ccefefb2c80"
+    },
+    {
+      "path": "PDP11/pdp11_cr.c",
+      "blob": "b75932b05e9e3d7e77f98bff6f71afcd451592ca"
+    },
+    {
+      "path": "PDP11/pdp11_cr_dat.h",
+      "blob": "de3fb15399af4aad42337f417fdc6836aebf331f"
+    },
+    {
+      "path": "PDP11/pdp11_ddcmp.h",
+      "blob": "86b65614ae85ab9e6fa9ca1fe3c511ef7609d27d"
+    },
+    {
+      "path": "PDP11/pdp11_defs.h",
+      "blob": "361cc16e648a983772041edf96436396f1daf9f0"
+    },
+    {
+      "path": "PDP11/pdp11_dup.c",
+      "blob": "225f34f028d443255d78f79888695a0cb4722226"
+    },
+    {
+      "path": "PDP11/pdp11_dup.h",
+      "blob": "9dcdc48921522729e0ec2a6fcc4c8fd28de493ed"
+    },
+    {
+      "path": "PDP11/pdp11_dz.c",
+      "blob": "2e81aefd11d75004a69c968425a17a1bf56ead07"
+    },
+    {
+      "path": "PDP11/pdp11_io_lib.h",
+      "blob": "fda1a4e0193f94ef8db073df99190d1c9940ce99"
+    },
+    {
+      "path": "PDP11/pdp11_lp.c",
+      "blob": "fb139dce530951f8386bb7ff86e155fe62bb97ea"
+    },
+    {
+      "path": "PDP11/pdp11_mscp.h",
+      "blob": "224fdce049eeff0786955e8aaca9764c3cd4b2c8"
+    },
+    {
+      "path": "PDP11/pdp11_rl.c",
+      "blob": "0d7e0ec75eed49514b868c586cec37adcf8c2fc6"
+    },
+    {
+      "path": "PDP11/pdp11_td.c",
+      "blob": "a7fa38b2faf1baf5c6b9a41856f122942c9542c6"
+    },
+    {
+      "path": "PDP11/pdp11_td.h",
+      "blob": "cc0053c511e99031001f83d6f34755e57076e78d"
+    },
+    {
+      "path": "PDP11/pdp11_tq.c",
+      "blob": "e8ebdfe81a7cf2f9e55120c210eff467157116cc"
+    },
+    {
+      "path": "PDP11/pdp11_ts.c",
+      "blob": "23e89f346b5cb9154f510f61ffe6467afcbab02b"
+    },
+    {
+      "path": "PDP11/pdp11_uqssp.h",
+      "blob": "a5848c25ff77ca1233a879f8bdccba09f3e55073"
+    },
+    {
+      "path": "PDP11/pdp11_vh.c",
+      "blob": "d5e9d0a66cf797ebf2a9c9576c097f8a844518f3"
+    },
+    {
+      "path": "PDP11/pdp11_xq.h",
+      "blob": "023dbfe69f1b0de841cacd643ee750ecab78d200"
+    },
+    {
+      "path": "PDP11/pdp11_xu.h",
+      "blob": "9fe21104d06f2ec980f859521d6c6a8579476b70"
+    },
+    {
+      "path": "VAX/is1000_defs.h",
+      "blob": "93953c0e6ee404c58b489594300e6cf22e796dd0"
+    },
+    {
+      "path": "VAX/vax410_defs.h",
+      "blob": "70ce7e40e3a4ca16229577ab0aad270f7ff34d09"
+    },
+    {
+      "path": "VAX/vax420_defs.h",
+      "blob": "83b7a5a75138b93f0a9a1365aad5bf30e2093946"
+    },
+    {
+      "path": "VAX/vax43_defs.h",
+      "blob": "8427717acfb929e68bea4613dc245bb9c0abec1c"
+    },
+    {
+      "path": "VAX/vax440_defs.h",
+      "blob": "a82fb4b74ff9b9e17031c418d5ab090882b8e762"
+    },
+    {
+      "path": "VAX/vax610_defs.h",
+      "blob": "388e42b5151e6f58bce0fdd2212531a4e83277e0"
+    },
+    {
+      "path": "VAX/vax630_defs.h",
+      "blob": "90786157b00ce1d7ef097a037163f8ba19ea9a83"
+    },
+    {
+      "path": "VAX/vax730_defs.h",
+      "blob": "4026bf57b4b0111dbc7079695d58f3ab664dbaf8"
+    },
+    {
+      "path": "VAX/vax750_defs.h",
+      "blob": "e6dd18970651a84a808dd929e6f8c38ca55360e6"
+    },
+    {
+      "path": "VAX/vax780_defs.h",
+      "blob": "34f3eabf7a68b0998de9146b68605eea60236230"
+    },
+    {
+      "path": "VAX/vax820_defs.h",
+      "blob": "feff21308436ec18876d78773ec4ffbbd215f988"
+    },
+    {
+      "path": "VAX/vax860_defs.h",
+      "blob": "6c76e84337ffebb5fdaea44fd57be1c6580d6247"
+    },
+    {
+      "path": "VAX/vax_2681.c",
+      "blob": "67a8eb880c2e9642691529915321c1fe48302cca"
+    },
+    {
+      "path": "VAX/vax_2681.h",
+      "blob": "9b08de80025aaed4d525d46539719116567269cb"
+    },
+    {
+      "path": "VAX/vax_bi.h",
+      "blob": "2dc2eed85602e192f3c5489e2bdb79a29031f649"
+    },
+    {
+      "path": "VAX/vax_cis.c",
+      "blob": "99df93b1cac2042290a9e95f333b061248ea3866"
+    },
+    {
+      "path": "VAX/vax_cmode.c",
+      "blob": "b744dc1c2f9e77a86c088fa9564f4d62d0180149"
+    },
+    {
+      "path": "VAX/vax_cpu1.c",
+      "blob": "0adb355fb890b7ef2541211e311c48b7bd56012b"
+    },
+    {
+      "path": "VAX/vax_defs.h",
+      "blob": "ebf7781289c011077af170b4d544a1f534a078b5"
+    },
+    {
+      "path": "VAX/vax_fpa.c",
+      "blob": "f62fc74d889d2fd771965fc908a4193d9a323ee5"
+    },
+    {
+      "path": "VAX/vax_gpx.c",
+      "blob": "851ca1928b49ddfc112c60724320e353a81da3e7"
+    },
+    {
+      "path": "VAX/vax_gpx.h",
+      "blob": "9598ab47b466e6a9833d70ccfed920ac6c1d4c40"
+    },
+    {
+      "path": "VAX/vax_lk.c",
+      "blob": "a2500cf1a46813a073504561c1ca39b5c45e87a2"
+    },
+    {
+      "path": "VAX/vax_lk.h",
+      "blob": "c4bb707b64c722c83c6fa729a4e48d77e79734d3"
+    },
+    {
+      "path": "VAX/vax_mmu.c",
+      "blob": "debc29367677adb43b87d74beac4c30b47bdb6af"
+    },
+    {
+      "path": "VAX/vax_mmu.h",
+      "blob": "809bb66b95bfa52c2d2e2fc216dd91c36d4135b0"
+    },
+    {
+      "path": "VAX/vax_octa.c",
+      "blob": "e9255c78424f3477699b7910db81cd48239b229f"
+    },
+    {
+      "path": "VAX/vax_rzdev.h",
+      "blob": "1a205e69cd642a43281014cd1602d3ab898e7aeb"
+    },
+    {
+      "path": "VAX/vax_sys.c",
+      "blob": "01473ed2d58c4b7a7f3a184b6fd7291916715320"
+    },
+    {
+      "path": "VAX/vax_syscm.c",
+      "blob": "373a1ebb14c9a51bd1156995b0f9bf674309a8f6"
+    },
+    {
+      "path": "VAX/vax_va.c",
+      "blob": "64629fc8baf32a83dd3fa34766beac0fb9feca1a"
+    },
+    {
+      "path": "VAX/vax_vc.c",
+      "blob": "ac6039630b388dea1819f3ca7752adbf0c7165f0"
+    },
+    {
+      "path": "VAX/vax_vs.c",
+      "blob": "5abb46a277eca1a52c6b5bd31ef3c8493096529d"
+    },
+    {
+      "path": "VAX/vax_vs.h",
+      "blob": "2f8b26588badf0c9555c8158c640e60fe7269d17"
+    },
+    {
+      "path": "VAX/vax_watch.c",
+      "blob": "aa678a17aeddc7f78a5720607e44fd73f1ee2055"
+    },
+    {
+      "path": "VAX/vax_watch.h",
+      "blob": "1e714fe07e8ebdfebce1c4d242c971c7ee284949"
+    },
+    {
+      "path": "VAX/vax_xs.h",
+      "blob": "0f1e2f3b31774fa17d87c7e4e4467a701e2d40d8"
+    },
+    {
+      "path": "VAX/vaxmod_defs.h",
+      "blob": "59e441d025c7a41b856f38a9ac4c3c9cab627906"
+    },
+    {
+      "path": "scp.c",
+      "blob": "9f2eced31524340b237db5101a4245281f1fb209"
+    },
+    {
+      "path": "scp.h",
+      "blob": "04199d65b888029d267ce996de592f788962f81f"
+    },
+    {
+      "path": "scp_help.h",
+      "blob": "8a58477ad7a2d34280bd00273050d55fcf0464b5"
+    },
+    {
+      "path": "sim_card.c",
+      "blob": "09e942bc2b76bd7dede302894605f361067d68aa"
+    },
+    {
+      "path": "sim_card.h",
+      "blob": "19fdd025475cce2cb6219457dbfb2c12499c421f"
+    },
+    {
+      "path": "sim_console.h",
+      "blob": "12a8b68b317e7bbac449c0210f80fd2afd3f9647"
+    },
+    {
+      "path": "sim_defs.h",
+      "blob": "af6955905b79dccbff24fde265e61f209168b9e1"
+    },
+    {
+      "path": "sim_disk.h",
+      "blob": "90d26e162717ecc2ed00cf80caec7ad2123ecc4f"
+    },
+    {
+      "path": "sim_ether.h",
+      "blob": "1ebb7bdc2a79ae87f6b8f6e250374a6770adf08f"
+    },
+    {
+      "path": "sim_fio.c",
+      "blob": "987d99ccf96066d6f0c1c4e35f5a521bacb0e56d"
+    },
+    {
+      "path": "sim_fio.h",
+      "blob": "7d1a3d2a6698494dd4a5fc7ac0b81205a322e5a5"
+    },
+    {
+      "path": "sim_frontpanel.h",
+      "blob": "ea4fbd6df996a8a1f5f5045e4c50884568bab431"
+    },
+    {
+      "path": "sim_imd.c",
+      "blob": "2aa5364fcab06f23fa3c0f811653bc1809993176"
+    },
+    {
+      "path": "sim_imd.h",
+      "blob": "88a51831ffa30911dc75c3c39591a627f2c0612a"
+    },
+    {
+      "path": "sim_printf_fmts.h",
+      "blob": "e208cf95847f0fdfe41f6bfe82ed8987eb3c0b8e"
+    },
+    {
+      "path": "sim_scsi.c",
+      "blob": "6103c2f13e8b493561577503145f08bc72340b6c"
+    },
+    {
+      "path": "sim_scsi.h",
+      "blob": "c07e290c77730c7721d6831bd09311bdfb98ca73"
+    },
+    {
+      "path": "sim_serial.c",
+      "blob": "f7bf50ab2d802fc5794378f44cd1dc226ae3081c"
+    },
+    {
+      "path": "sim_serial.h",
+      "blob": "560d5da064a3c62b784dc52bf0cadab3f4767c48"
+    },
+    {
+      "path": "sim_sock.h",
+      "blob": "7ae40f59f1309da0043206c12031bdbba3f1ebb7"
+    },
+    {
+      "path": "sim_tape.c",
+      "blob": "450b98a84a3d1f3c5b15cf6babbf673e088004b1"
+    },
+    {
+      "path": "sim_tape.h",
+      "blob": "55d79f4223441cc155f442d16e32ee8554b273f1"
+    },
+    {
+      "path": "sim_timer.c",
+      "blob": "333d26a970156d7f8021c21be93688442dfbd09d"
+    },
+    {
+      "path": "sim_timer.h",
+      "blob": "8e30491484c12fa7b9e1dccc984fdada954eeac1"
+    },
+    {
+      "path": "sim_tmxr.c",
+      "blob": "2ae5791482548102893909718e98a292ea9aa19e"
+    },
+    {
+      "path": "sim_tmxr.h",
+      "blob": "2d88a6700dfd69a16abfbaa7bc6f9fc5095c19d1"
+    },
+    {
+      "path": "sim_video.c",
+      "blob": "545a169a9ef1da00ede8d0a7bfcf641bf689e226"
+    },
+    {
+      "path": "sim_video.h",
+      "blob": "dea050789c55d8b22c8995af85d3bdcc10cbf2d5"
+    }
+  ],
+  "overlay_files": [
+    "PDP11/pdp11_io_lib.c",
+    "sim_disk.c",
+    "sim_ether.c",
+    "sim_rev.h",
+    "r71_guestnet.h",
+    "r71_sim_ether_wrap.inc"
+  ],
+  "rom_headers_not_distributed": [
+    {
+      "path": "VAX/vax_ka630_bin.h",
+      "blob": "2ddfd9c8222eedbb1a002828aa9b08c339e2108e"
+    },
+    {
+      "path": "PDP11/pdp11_xq_bootrom.h",
+      "blob": "9b9a0021507d93f0e2f4152c045e657ae764a4f9"
+    }
+  ],
+  "scope": "Source preview; NuttX board/core integration and firmware are not published. Not a standalone build."
+}

@@ -1,0 +1,3 @@
+# Preserve the imported SIMH source bytes and original CRLF where present.
+simh/native/** -text
+simh/overlay/** -text
