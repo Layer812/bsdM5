@@ -43,3 +43,8 @@ Purpose: public source, reproducible provenance, user documentation and cross-to
 - Project-original file notices: Copyright (c) 2026 Layer812 and contributors. Preserve existing MIT licensing; project-original unmarked helpers/tests may use MIT. Direct original contributions to Apache NuttX must use Apache-2.0 and the ASF-required header, only after origin/permissions are confirmed. No unilateral third-party relicensing.
 - No USB serial monitor dependency in the production default. Serial debug is opt-in; keep guest LCD, physical keyboard and network independent. Require an actual cold boot with only independent power and no serial cable for a hardware PASS.
 - Confirm unknown/derived file provenance before adding a new holder or changing license; track in docs/COPYRIGHT_AUDIT.md.
+
+7. Production-chip release gate (2026-12-20; user instruction)
+- Formal release is held until the current Tab5 hardware evaluation and the production ESP32-P4 Tab5 evaluation have been completed successfully, and the NuttX contribution coding-standard and provenance checks have passed. Do not infer compatibility from chip family or prior board revisions.
+- Verify each board's actual chip revision, flash/PSRAM and boot layout; use APP-only only when applicable with the actual boot slot verified. Do not read back flash or modify SD images.
+- The existing public source preview is not a firmware release. Keep the NuttX core/board, internal build details, firmware, ROMs and disks withheld pending separate approval.

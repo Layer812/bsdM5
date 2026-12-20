@@ -39,3 +39,8 @@ Every checked item must refer to a reproducible test, log, commit and hardware i
 - [ ] Verify dedicated application task group and /dev/null availability in target build
 - [ ] Independent power cold boot (no PC or USB serial monitor), also USB connected with monitor closed; LCD, keyboard, network and timing regression
 - [ ] Verify board startup/logging and USB driver cannot block on an absent or unread host; retain on-device error status
+
+## Production ESP32-P4 Tab5 release gate (2026-12-20)
+- [ ] Current Tab5: exact candidate verified on hardware
+- [ ] Production ESP32-P4 Tab5: board/chip revision and memory/flash layout confirmed, same acceptance suite passed with USB serial monitor absent
+- [ ] User's final release approval after standards/rights review; no full firmware publication before this

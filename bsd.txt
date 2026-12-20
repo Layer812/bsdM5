@@ -63,3 +63,8 @@ Reviewed main 60a6fa2c14e641e0107835d7ef229f190187b916. rule.txt and bsd.txt wer
 - Remaining target checks: verify `CONFIG_DEV_NULL`, app launched in its own task group (not a shared NSH descriptor table), board boot log/USB driver never waits on host, cold boot from independent power without USB-C serial cable, LCD and physical keyboard, network macro, USB connected/unread, log suppression, timing. Early stdout/stderr diagnostics are discarded in standalone mode; LCD early-error reporting is still an open item. Debug build preserves previous serial behavior.
 
 See docs/COPYRIGHT_AUDIT.md for the specific pending files. No NuttX core/board publication, ROM, guest image or binary.
+
+[2026-12-20 HARDWARE RESTART / PRODUCTION CHIP]
+- Formal release held until the production ESP32-P4 Tab5 passes hardware acceptance in addition to coding-standard and licensing review. Current hardware and production chip results for this standalone candidate are NOT TESTED.
+- Standalone changes are integrated into the internal native build path. Tested generated SIMH POSIX console output using the pinned donor and local-console host tests; these are not firmware build or hardware evidence.
+- Native build / physical cold boot, LCD and keyboard, Wi-Fi/NAT, read-only SD and volatile COW remain separate gates; no binary or NuttX core/board published.
