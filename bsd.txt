@@ -68,3 +68,7 @@ See docs/COPYRIGHT_AUDIT.md for the specific pending files. No NuttX core/board 
 - Formal release held until the production ESP32-P4 Tab5 passes hardware acceptance in addition to coding-standard and licensing review. Current hardware and production chip results for this standalone candidate are NOT TESTED.
 - Standalone changes are integrated into the internal native build path. Tested generated SIMH POSIX console output using the pinned donor and local-console host tests; these are not firmware build or hardware evidence.
 - Native build / physical cold boot, LCD and keyboard, Wi-Fi/NAT, read-only SD and volatile COW remain separate gates; no binary or NuttX core/board published.
+
+[2026-12-20 NATIVE BUILD UPDATE]
+- The standalone internal R42 candidate passed the user's WSL2 native compile/link and ESP32-P4 BIN generation, with the required config/symbol checks completed. The image checksum is valid. This is evidence for the internal build path only, not standalone reproduction of the public preview.
+- Current-board and production-board hardware remain NOT TESTED. APP placement and boot-mode compatibility are still pending; no flash, SD write or firmware publication performed.
