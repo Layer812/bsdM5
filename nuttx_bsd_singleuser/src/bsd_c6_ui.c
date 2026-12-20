@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * R37 reconstruction: R28 C6 backend, R33 numbered AP selection, R34 IPv4,
  * R36 single touch owner and explicit BSD-local macro. No radio on boot.
  * Only VAX console owner renders or consumes physical input; worker does

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Layer812 and contributors
 # External NuttX app integration reference. Requires the separately released Tab5 NuttX platform.
 # This source preview does not include the board/arch port or complete firmware build.
 if(CONFIG_EXAMPLES_SIMHP4_BSD)

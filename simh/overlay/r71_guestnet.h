@@ -1,6 +1,7 @@
 /* simhP4 R71 guest Ethernet/LwIP attachment, development only.
  * The XQ adapter uses this interface from its CPU-owner thread.
- * Licensed under MIT; copyright (c) 2026.
+ * Licensed under MIT; copyright (c) 2026 Layer812 and contributors.
+ * SPDX-License-Identifier: MIT
  */
 #pragma once
 #include <stdbool.h>

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * File-backed RQ0 adapter: base opened O_RDONLY, guest writes only to RAM.
  * RQ0 completion callbacks are invoked synchronously on the SIMH Core0
  * thread, exactly like sim_disk_*sect_a without SIM_ASYNCH_IO enabled.

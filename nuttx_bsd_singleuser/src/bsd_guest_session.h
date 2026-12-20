@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * NuttX/Core0 lifecycle for 4.3BSD Quasijarus single-user MicroVAX II.
  * No SDHOST / GPU / CPU register access. One SIMH instance, one RQ0.
  */

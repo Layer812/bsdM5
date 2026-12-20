@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
+ */
 /* Host simulation of the actual R37 UI state machine, no target claims. */
 #include <assert.h>
 #include <stdatomic.h>

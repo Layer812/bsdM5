@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * External RAM-only allocator for VAX physical memory, independent of NuttX.
  */
 #ifndef BSD_VAX_GUEST_RAM_H

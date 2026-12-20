@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Layer812 and contributors
 """Prepare the R42 SIMH translation-unit inputs from a user-supplied pinned checkout.
 Source staging only: no network, no NuttX modification, no compiler, no flash.
 ROM headers are not distributed here; explicit --with-rom-headers is required

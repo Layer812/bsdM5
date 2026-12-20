@@ -30,3 +30,12 @@
 - [ ] No SD writes, flashing or other destructive actions during documentation-only checks
 
 Every checked item must refer to a reproducible test, log, commit and hardware identifier; past versions are historical evidence only.
+
+## Standalone / licensing follow-up
+- [x] Project-original per-file notices added; existing third-party notices preserved
+- [x] Host unread-pipe, closed standard descriptors, LCD/C6 output and serial debug opt-in tests
+- [ ] Resolve uncertain provenance (docs/COPYRIGHT_AUDIT.md), retain original licenses
+- [ ] Apply Apache-2.0 and ASF header to confirmed original direct NuttX contributions
+- [ ] Verify dedicated application task group and /dev/null availability in target build
+- [ ] Independent power cold boot (no PC or USB serial monitor), also USB connected with monitor closed; LCD, keyboard, network and timing regression
+- [ ] Verify board startup/logging and USB driver cannot block on an absent or unread host; retain on-device error status

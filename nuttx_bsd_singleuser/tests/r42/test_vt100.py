@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Layer812 and contributors
 """Run original R41 VT100 tests against direct production R42 source."""
 from pathlib import Path
 import subprocess,tempfile

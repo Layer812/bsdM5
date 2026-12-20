@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * NuttX-only SIMH SCP host/version spawn compatibility.
  * MicroVAX guest execution and 4.3BSD process semantics are unaffected;
  * popen/pclose are only OS-side SIMH management commands. There is no

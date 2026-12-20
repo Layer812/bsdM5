@@ -16,3 +16,5 @@ SIMH needs firmware headers for KA630 and DEQNA/XQ in the upstream reference. Th
 M5Stack, Tab5, Espressif, ESP32, MicroVAX, VAX, BSD, UNIX and other names are used to identify hardware, software and historical technologies. Ownership of trademarks remains with their respective holders. This independent project does not claim official endorsement.
 
 日本語：上記は原著作者と依存ソフトの出典です。ソース中の原著作者表記は消さず、各ソフトウェアの条件を維持します。BSDディスク、ROM及び外部パッケージの権利は別途確認が必要であり、このリポジトリでは配布・再許諾していません。商標は各権利者に帰属します。
+
+Project-original notices use Layer812 and contributors. The file-specific audit and unresolved historical origins are in [docs/COPYRIGHT_AUDIT.md](docs/COPYRIGHT_AUDIT.md). New original direct contributions to Apache NuttX are planned under Apache-2.0 with the upstream header; this does not change any existing third-party license.

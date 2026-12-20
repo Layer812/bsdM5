@@ -1,4 +1,6 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
+ */
 #ifndef BSD_NUTTX_GUESTNET_TAP_H
 #define BSD_NUTTX_GUESTNET_TAP_H
 #include <stdbool.h>

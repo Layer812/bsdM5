@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
+ */
 #ifndef BSD_LCD_TERMINAL_H
 #define BSD_LCD_TERMINAL_H
 void bsd_lcd_terminal_init(void);

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * SIMH SCP has an optional SPAWN/SHELL host command that must never run
  * during the NuttX single-user BSD boot path. Per-TU CMake macro redirects
  * only scp.c's system() call to this explicit fail-closed implementation.

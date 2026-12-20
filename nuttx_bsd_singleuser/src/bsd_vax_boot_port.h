@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * Exact R80 KA630 BDR and keyboard FIFO contract, NuttX/POSIX clock.
  * Link this ONLY after real SIMH KA630 + NuttX console implementations exist.
  */

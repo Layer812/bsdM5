@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * NuttX/Core0 SIMH host keyboard FIFO. Producer: ROM boot supervisor and
  * later Tab5 touch keyboard; consumer: SIMH TTI poll in the guest CPU task.
  */

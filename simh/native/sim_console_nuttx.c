@@ -1,6 +1,7 @@
 /* sim_console.c: simulator console I/O library
 
    Copyright (c) 1993-2022, Robert M Supnik
+   Copyright (c) 2026 Layer812 and contributors (bsdM5 standalone-console changes only)
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -143,6 +144,9 @@
    sim_show_telnet              show console status
 */
 
+#if defined(CONFIG_SIMHP4_NUTTX_VAX)
+#include <nuttx/config.h>
+#endif
 #include "sim_defs.h"
 #include "sim_tmxr.h"
 #include "sim_serial.h"
@@ -2941,7 +2945,11 @@ if (sim_send_poll_data (&sim_con_send, &c))                 /* injected input ch
     /* A164 input follows the actual boot FIFO; no host input injection before it. */
     int a164 = bsd_a164_getc();
     if (a164 >= 0) return (t_stat)a164 | SCPE_KFLAG;
-    /* After ROM injection, fall through to the stock POSIX TTY path. */
+    /* bsdM5 adaptation: standalone mode has no host serial input dependency. */
+#if !defined(CONFIG_EXAMPLES_SIMHP4_BSD_SERIAL_DEBUG)
+    return SCPE_OK;
+#endif
+    /* Debug mode: fall through to the stock POSIX TTY path. */
     }
 #endif
 if (!sim_rem_master_mode) {
@@ -4132,7 +4140,9 @@ bsd_lcd_terminal_putc((unsigned char)c);
 bsd_c6_ui_observe((unsigned char)c);
 #endif
 #endif
+#if !defined(CONFIG_SIMHP4_NUTTX_VAX) || defined(CONFIG_EXAMPLES_SIMHP4_BSD_SERIAL_DEBUG)
 if (write (1, &c, 1)) {};
+#endif
 return SCPE_OK;
 }
 

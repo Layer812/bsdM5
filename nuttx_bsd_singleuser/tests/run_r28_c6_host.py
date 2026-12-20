@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Layer812 and contributors
 """Real R28 Hosted/RPC source with simulated SDIO; not a hardware test."""
 from pathlib import Path
 import subprocess

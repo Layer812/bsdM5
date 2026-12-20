@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Layer812 and contributors
 """Host-only tests using tiny fixtures, never touching SD or network."""
 import hashlib
 import importlib.util

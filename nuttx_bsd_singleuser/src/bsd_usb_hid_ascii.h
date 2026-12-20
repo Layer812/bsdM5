@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * USB boot keyboard report -> BSD ASCII. US ANSI layout.
  * Only new keys generate bytes; rollover reports do not destroy key state.
  */

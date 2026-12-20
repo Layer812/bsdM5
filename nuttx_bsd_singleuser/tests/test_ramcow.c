@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
+ */
 #include "../src/bsd_ramcow.h"
 #include <stdio.h>
 #include <stdint.h>

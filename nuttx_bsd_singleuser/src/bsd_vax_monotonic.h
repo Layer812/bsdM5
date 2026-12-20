@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * NuttX POSIX monotonic clock adapter for R80 VAX host-event observation.
  * It never modifies the guest clock, instruction count, or MSCP IRQ.
  */

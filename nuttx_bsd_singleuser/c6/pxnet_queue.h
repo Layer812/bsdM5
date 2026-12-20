@@ -1,4 +1,6 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
+ */
 #ifndef PXNET_QUEUE_H
 #define PXNET_QUEUE_H
 #include <stdint.h>

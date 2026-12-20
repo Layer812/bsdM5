@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * First single-user BSD boot: SIMH host networking is forbidden.
  * This only replaces the host sim_sock.c ABI in an isolated NuttX build.
  * The real VAX CPU, MMU, RQ/MSCP and TTY remain unmodified.

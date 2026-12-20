@@ -1,4 +1,6 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
+ */
 #include "simhp4_nuttx_singleuser.h"
 #include <errno.h>
 #include <stddef.h>

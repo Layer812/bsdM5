@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * MicroVAX II 4.3BSD single-user NuttX entry. No SD/flash write API.
  * Requires a board PSRAM hook proving every byte is in external RAM.
  */
+#include <nuttx/config.h>
 #include <errno.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -16,6 +18,7 @@
 #include "bsd_vax_keyboard_nuttx.h"
 #include "bsd_lcd_terminal.h"
 #include "bsd_a164_keyboard.h"
+#include "bsd_local_console.h"
 #ifdef SIMHP4_USB_HOST
 #include "bsd_usb_keyboard.h"
 #endif
@@ -67,6 +70,12 @@ extern void wtc_set_valid(void);
 
 int main(int argc, char **argv)
 {
+#ifndef CONFIG_EXAMPLES_SIMHP4_BSD_SERIAL_DEBUG
+  /* Dedicated app task group: detach all inherited standard streams before
+   * any SIMH/worker diagnostics. The LCD and physical input stay independent. */
+  if (bsd_local_console_detach() < 0)
+    return 9; /* no fallback to a possibly blocking serial device */
+#endif
 #ifdef SIMHP4_NUTTX_TAP
 #ifdef SIMHP4_NUTTX_C6
   const bool use_wifi = argc == 2 && strcmp(argv[1], "--wifi") == 0;

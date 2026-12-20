@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Layer812 and contributors
 """Prepare a pristine Quasijarus disk image OUTSIDE the SD card.
 
 The image is SHA-256 pinned to the historical verified Quasijarus baseline.

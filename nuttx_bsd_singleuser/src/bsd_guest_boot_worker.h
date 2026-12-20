@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * POSIX/NuttX Core0 supervisor for the KA630 single-user command.
  */
 #ifndef BSD_GUEST_BOOT_WORKER_H

@@ -1,4 +1,6 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
+ */
 #include "bsd_vax_keyboard_nuttx.h"
 #include <pthread.h>
 #include <stddef.h>

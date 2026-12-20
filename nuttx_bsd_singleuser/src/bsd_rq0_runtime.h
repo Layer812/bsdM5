@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * One Core0/NuttX-owned RQ0 session with explicit external-PSRAM allocation.
  * Never grants host SD write access. Does not initialize SDHOST/ROM/VAX CPU.
  */

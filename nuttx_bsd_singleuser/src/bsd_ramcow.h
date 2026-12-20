@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * 4.3BSD Quasijarus 512-byte sector copy-on-write overlay.
  * Portable pure-C core; no SD write, no NuttX/ESP-IDF dependency.
  */

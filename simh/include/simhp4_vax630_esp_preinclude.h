@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
+ */
 #ifndef SIMHP4_VAX630_ESP_PREINCLUDE_H
 #define SIMHP4_VAX630_ESP_PREINCLUDE_H
 

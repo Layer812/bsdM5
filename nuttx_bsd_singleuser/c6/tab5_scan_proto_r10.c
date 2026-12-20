@@ -1,4 +1,6 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
+ */
 #include "tab5_scan_proto_r10.h"
 #include <errno.h>
 #include <stdint.h>

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * Portable, original implementation of ESP-Hosted-MCU v1.4.6 wire-frame
  * handling.  No ESP-IDF, RTOS, NuttX, or hardware dependency.
  * This does NOT provide an SDMMC host controller or RPC transport.

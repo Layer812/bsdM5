@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * R22 optional single-owner framebuffer mirror of VAX serial console.
  * 80x30, 16x24 pixel cells, 1280x720 logical landscape.
  * No second guest, input reader, framebuffer allocation or SD writes.

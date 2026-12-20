@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * A164 ExtPort1, I2C1 (GPIO0 SDA/GPIO1 SCL), address 0x6d.
  * Poll the actual Normal-mode event register. USB serial is independent.
  * One worker owns I2C, one VAX executor consumes the atomic SPSC queue.

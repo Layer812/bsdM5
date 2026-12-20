@@ -60,3 +60,9 @@ bsdM5 向けに改修した NuttX 本体、Tab5 ボード／アーキテクチ�
 The source tree contains the R42-based application, adapted SIMH translation units, C6 protocol/UI, RAM-COW, terminal and keyboard code, source-staging metadata, and host tests. Unmodified SIMH source is referenced by a fixed upstream commit and Git blob IDs. The staging command above only assembles local source inputs; it requires authorisation for the externally obtained ROM headers, and is not a firmware build.
 
 The bsdM5-specific NuttX core and Tab5 board/architecture port, including its low-level PSRAM, SD and C6 integration, will be published after bringing it into compliance with Apache NuttX coding standards. A full standalone build is therefore not yet possible from this repository. Reproducible build directions and firmware will follow. Earlier hardware tests demonstrated BSD shell, LCD, keyboard and external network operation; full R42 hardware regression, keyboard coverage and network loss remain to be tested and improved. The source preview's host protocol, terminal and macro tests have been run, but not a complete cross-build.
+
+## Standalone console / 単独動作ビルド設定
+
+Default: CONFIG_EXAMPLES_SIMHP4_BSD_SERIAL_DEBUG=n, CONFIG_DEV_NULL=y. Start simhbsd in its own NuttX task group so dup2 does not change an unrelated shell or service. No USB serial input or per-character TX is required in this mode; LCD/UI and hardware input remain active. Debug builds opt in with SERIAL_DEBUG=y; serial logging may wait for the host. The NuttX board port still needs validation of /dev/null registration, low-level USB/logging and startup scheduling without a cable. Host tests only; no target build or hardware result yet.
+
+Host tests: `bash nuttx_bsd_singleuser/tests/r42/run_host.sh` (includes new standalone-console tests), plus `python3 nuttx_bsd_singleuser/tests/test_prepare_new_sd.py`. See bsd.txt and docs/COPYRIGHT_AUDIT.md.

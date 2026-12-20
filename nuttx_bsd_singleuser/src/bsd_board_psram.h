@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * Board-facing contract: all guest and COW bytes must be external PSRAM.
  * A board implementation shall be linked only into the independent NuttX app.
  */

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * Explicit physical-keyboard setup, before the guest takes keyboard ownership.
  * This application never prints a passphrase or stores credentials.
  */

@@ -113,3 +113,7 @@ Boot compatible firmware and wait for the single-user BSD shell's # prompt on th
 Telnet to an authorized remote host is plaintext; do not send sensitive information. Modern TLS/SSH compatibility is not assured. No inbound port forwarding or automatic inetd exposure is provided. The application does not persist Wi-Fi passwords.
 
 External connectivity has been demonstrated in earlier hardware tests, but packet loss and full R42 hardware regression remain open. The modified NuttX platform and firmware will be released separately.
+
+## USBシリアル未接続 / Standalone operation
+
+対応ファームウェアの既定設定はPCシリアルモニタを必要としない構成を目指します。LCD・A164/USBキーボードで操作する設計です。シリアルデバッグを有効化したビルドは別扱いです。現時点ではホスト試験のみ完了し、PC未接続の実機冷間起動およびNuttXボードログの非ブロッキング性は未確認です。

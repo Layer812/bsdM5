@@ -1,4 +1,6 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
+ */
 #include "bsd_singleuser_boot.h"
 
 /* KA630 ROM: R5=2 requests RB_SINGLE from the 4.3BSD boot chain.

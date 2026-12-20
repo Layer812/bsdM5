@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * R26 EXPERIMENTAL USB-A direct boot HID host.
  * Actual TinyUSB host worker; no software keyboard and no USB-C PHY changes.
  */

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * No Ethernet/C6 for the first single-user KA630 boot.
  * The R80 sim_ether wrapper was intentionally kept in the 47-source closure.
  * Return no packet and no successful TX: never claim network connectivity.

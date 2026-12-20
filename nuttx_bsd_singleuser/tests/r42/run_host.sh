@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Layer812 and contributors
 # Host regression against editable R42 source; no hardware operations.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -12,3 +14,6 @@ cc -std=c11 -D_DEFAULT_SOURCE -Wall -Wextra -Werror -fsanitize=undefined -pthrea
   -I"$HERE/fixtures" -I"$TMP/ui-source" -I"$PORT/c6" \
   "$HERE/test_ui.c" -o "$TMP/ui"
 "$TMP/ui"
+cc -std=c11 -Wall -Wextra -Werror "$PORT/tests/test_local_console.c" -o "$TMP/local-console"
+"$TMP/local-console"
+python3 "$PORT/tests/test_serial_mode.py"

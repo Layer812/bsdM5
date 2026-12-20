@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * Tab5 ESP-Hosted-MCU v1.4.x Wi-Fi scan RPC. Protocol encoding only;
  * credential RPC uses the C6 Wi-Fi API, never raw Flash access.
  */

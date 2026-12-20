@@ -1,4 +1,6 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
+ */
 #define _POSIX_C_SOURCE 200809L
 #include "bsd_rq0_runtime.h"
 #include <errno.h>

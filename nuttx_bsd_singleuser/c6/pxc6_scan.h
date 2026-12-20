@@ -1,4 +1,6 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
+ */
 #ifndef PXC6_SCAN_H
 #define PXC6_SCAN_H
 #include <stdbool.h>

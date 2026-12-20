@@ -1,15 +1,26 @@
 # SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Layer812 and contributors
 config EXAMPLES_SIMHP4_BSD
     bool "SIMH MicroVAX II 4.3BSD single-user on Tab5"
     default n
     depends on ARCH_CHIP_ESP32P4 && BUILD_FLAT && MM_KERNEL_HEAP
     depends on ESPRESSIF_SPIRAM && ESPRESSIF_SPIRAM_USER_HEAP
+    select DEV_NULL
     help
       Run the 4.3BSD Quasijarus guest through the real pinned R80 SIMH CPU,
       with a read-only SD image and RAM-only guest writes. Requires an
       explicit board-supplied external-PSRAM allocator/verifier.
 
 if EXAMPLES_SIMHP4_BSD
+config EXAMPLES_SIMHP4_BSD_SERIAL_DEBUG
+    bool "Enable USB serial console and diagnostic output"
+    default n
+    help
+      Debug-only: retain inherited stdio and the SIMH serial input/output.
+      May block if the host does not read the serial port. Keep disabled
+      for standalone operation; the application uses /dev/null for stdio
+      and physical LCD/keyboard for the guest.
+
 config EXAMPLES_SIMHP4_BSD_TAP
     bool "Enable an opt-in local IPv4 Ethernet link for BSD qe0"
     default n

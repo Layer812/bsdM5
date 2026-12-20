@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * ESP32-P4 / NuttX external PSRAM binding for the isolated SIMH guest.
  * User heap is PSRAM only under the required NuttX heap configuration.
  * The mapped extent is queried from ESP PSRAM, never guessed from addresses.

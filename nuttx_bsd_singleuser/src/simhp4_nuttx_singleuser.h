@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * simhVaxP4: ROM-console single-user boot policy for NuttX.
  * No ESP-IDF/FreeRTOS dependencies. Guest sees BOOT/R5:2 DUA0 only.
  */

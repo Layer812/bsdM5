@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * Private IPv4 Ethernet link between XQ and NuttX. No forwarding or Wi-Fi.
  * The SIMH executor owns this descriptor; callbacks neither wait for packets
  * nor allocate buffers. A complete Ethernet frame is one TAP operation.

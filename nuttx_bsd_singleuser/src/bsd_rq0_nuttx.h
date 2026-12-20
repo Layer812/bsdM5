@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * NuttX single-user RQ0, host read-only image and volatile RAM COW.
  * This header is included only by the NuttX SIMH build, not Pyxel.
  */

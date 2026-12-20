@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
  * Portable adaptation of Tab5 R15 FIX4, not a qualified NuttX hardware driver. */
 #include "pxc6_scan.h"
 #include "hosted_v1.h"

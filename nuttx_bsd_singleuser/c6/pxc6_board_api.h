@@ -1,4 +1,6 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
+ */
 #ifndef PXC6_BOARD_API_H
 #define PXC6_BOARD_API_H
 #include "tab5_scan_proto_r10.h"

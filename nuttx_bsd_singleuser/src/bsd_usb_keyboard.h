@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
+ */
 #ifndef BSD_USB_KEYBOARD_H
 #define BSD_USB_KEYBOARD_H
 void bsd_usb_keyboard_start(void);

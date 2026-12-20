@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Layer812 and contributors
+ */
 #include "../src/bsd_a164_ascii.h"
 #include <assert.h>
 #include <stdio.h>

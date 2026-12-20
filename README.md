@@ -19,6 +19,8 @@ M5Stack Tab5（ESP32-P4）で SIMH により MicroVAX II（KA630）をエミュ�
 
 公開版にはSIMH由来の移植コードとbsdM5アプリケーションの実ファイルがありますが、NuttX本体のTab5移植差分、ゲストBSDディスクおよびROMは含まれません。
 
+- [著作権監査・単独動作対応](docs/COPYRIGHT_AUDIT.md)
+
 ### 開発状況
 
 - MicroVAX II の実命令エミュレーション、RQ/MSCP ディスク、XQ/DEQNA 相当のゲスト Ethernet。
@@ -28,6 +30,10 @@ M5Stack Tab5（ESP32-P4）で SIMH により MicroVAX II（KA630）をエミュ�
 - R42 は PC シリアル操作に依存しないスタンドアロン操作を目指した統合版です。全機能の実機回帰試験と公開ソースからの完全ビルドは未完了です。
 
 ファームウェアバイナリ、BSD ディスクイメージ、ROM データ、NuttX 本体の移植差分は同梱しません。
+
+### USBシリアルモニタについて
+
+単独動作向けの既定設定では bsdM5 タスクの標準入出力を `/dev/null` に切り替え、SIMH出力をLCD/UIに送ります。シリアルデバッグは `CONFIG_EXAMPLES_SIMHP4_BSD_SERIAL_DEBUG=y` のときのみ有効です。ホスト検証済み、Tab5実機の電源単独起動は未確認です。NuttXボード初期化・ログも別途検証が必要です。
 
 ## English
 
