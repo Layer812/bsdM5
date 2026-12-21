@@ -76,3 +76,8 @@ See docs/COPYRIGHT_AUDIT.md for the specific pending files. No NuttX core/board 
 [2026-12-21 CURRENT TAB5 HARDWARE EVALUATION]
 - User reports the internal standalone candidate reaches the KA630 ROM prompt on LCD, but stops there without sending the automatic single-user boot command. Hardware acceptance FAILED; not a BSD shell or standalone success.
 - Internal FIX1 retains the ordered diagnostic event sequence rather than relying on polling transient register values. Burst-event/one-shot acknowledged command host regression PASS; root cause and fix remain unconfirmed on hardware. No firmware or NuttX board/core publication.
+
+[2026-12-21 FIX1 CURRENT BOARD REPORT]
+- Internal FIX1 native build succeeded with image generation and SHA256 checks. User reports boot on current Tab5. Serial evidence shows ESP32-P4 rev1.3, NuttX boot, LCD, touchscreen, microSD init, NSH, autoboot start and C6 CMD5; actual BSD shell and independent-power cold boot remain to be confirmed separately.
+- Boot ROM reports SHA-256 comparison warning and NuttX reports rev<3.0 compatibility warning. These must be evaluated on production hardware; do not treat boot continuation as proof of image integrity or production compatibility.
+- User intends WebBurner firmware publication after successful verification on the new production-chip Tab5. No binary or private platform source published; licensing/provenance of embedded ROM and other dependencies remains a separate gate.
