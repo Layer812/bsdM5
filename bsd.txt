@@ -81,3 +81,7 @@ See docs/COPYRIGHT_AUDIT.md for the specific pending files. No NuttX core/board 
 - Internal FIX1 native build succeeded with image generation and SHA256 checks. User reports boot on current Tab5. Serial evidence shows ESP32-P4 rev1.3, NuttX boot, LCD, touchscreen, microSD init, NSH, autoboot start and C6 CMD5; actual BSD shell and independent-power cold boot remain to be confirmed separately.
 - Boot ROM reports SHA-256 comparison warning and NuttX reports rev<3.0 compatibility warning. These must be evaluated on production hardware; do not treat boot continuation as proof of image integrity or production compatibility.
 - User intends WebBurner firmware publication after successful verification on the new production-chip Tab5. No binary or private platform source published; licensing/provenance of embedded ROM and other dependencies remains a separate gate.
+
+[2026-12-21 FIX1 ADDITIONAL CURRENT-BOARD REPORT]
+- User confirms Wi-Fi and operation with USB disconnected on the current Tab5. Detailed independent-power cold-boot log, external TCP/DNS/packet-loss evidence and production-board testing remain pending.
+- User reports MACRO and Wi-Fi touch buttons sometimes require repeated presses. Internal FIX2 improves event handling and touch tolerance; host regressions pass. Target build and physical verification remain pending. No new firmware or private platform sources published.

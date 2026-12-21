@@ -52,3 +52,6 @@ Purpose: public source, reproducible provenance, user documentation and cross-to
 8. WebBurner firmware publication (2026-12-21)
 - User plans publication after the production-chip Tab5 passes physical acceptance. Obtain final approval, verify image/layout and redistribution rights including embedded ROM content; preserve notices and withhold unlicensed images/ROMs.
 - A successful NuttX boot is not the same as a BSD shell, standalone boot, or complete production hardware qualification.
+
+9. Touch acceptance (2026-12-21)
+- Verify MACRO and Wi-Fi with ten short single presses each, a held press triggering only once, and no adjacent-target misselection. Repeat USB-independent operation, Wi-Fi and keyboard checks on each tested board. Host event simulations are not physical touch-panel acceptance.
