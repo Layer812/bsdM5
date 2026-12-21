@@ -1,6 +1,6 @@
 # 利用ガイド / User guide
 
-公開ソースプレビュー R42 / 2026-12-20
+公開ソースプレビュー R42 / 操作説明更新 2026-12-21
 
 **以下は対応ファームウェアの公開後に利用するための操作説明です。現在はファームウェア／NuttX 移植本体を同梱していません。書き込み手順ではありません。**
 
@@ -44,18 +44,54 @@ Tab5 側は元のディスクを読み取り専用で使用します。ゲスト
 
 Wi-Fi は必要な場合だけ設定します。
 
-## 4. Wi-Fi 接続と BSD 側ネットワーク設定
+## 4. Wi-Fi 接続（Tab5側）
 
-1. Tab5 右上の **Wi-Fi** をタップします。
-2. **S: SCAN** でアクセスポイントを検索し、1〜8 の選択キーまたはタッチで SSID を選びます。SSID 手入力は **M: ENTER SSID**。
-3. パスワード入力欄に入力して Enter。入力はマスクされます。オープンネットワークは空欄で確定します。入力中の Ctrl+C はキャンセルです。
-4. 接続状態、Tab5 側の DHCP IPv4 アドレス、NAT 準備状態を確認します。
-5. **Q: CLOSE** で端末へ戻ります。
-6. BSD のシェル `#` が入力可能な状態で **MACRO** をタップし、**ENTER: RUN** で実行します。マクロ実行中は手入力を重ねないでください。パネルをタップすると中断できます。
-7. オンライン時、マクロは /usr のマウント、ループバックと qe0、TERM=vt100、経路、DHCP由来DNS、疎通確認などを順に実施します（最大14ステップ）。オフライン・失敗時は手順が異なります。MACRO_COMPLETE はシェル手順終了を示すもので、外部接続の成功を保証しません。
-8. 接続を切るときは Wi-Fi パネルの **D: DISCONNECT**。
+Wi-Fi は任意です。起動時に自動接続しないため、オフラインでもBSD端末として使用できます。
 
-構成：
+1. 液晶右上の **Wi-Fi** をタップします。
+2. **S: SCAN** をタップ、または物理キーボードの S を押し、周囲の2.4 GHzアクセスポイントを検索します。表示される最大8件から数字キー（1〜8）または行をタップして選択します。SSIDが非表示または一覧にないときは **M: ENTER SSID** で手入力します。
+3. 物理キーボードでパスワードを入力し Enter。入力はアスタリスクでマスクされます。8〜63文字の印字可能ASCIIを入力できます。オープンネットワークの場合は空欄でEnter。SSID手入力は1〜32バイトの印字可能ASCIIです。Backspaceで訂正、Ctrl+Cで入力をキャンセルします。
+4. 接続・DHCP完了まで待ちます。接続後のWi-FiパネルにはTab5側のIPv4アドレス、ゲートウェイ、DNSが表示されます。接続状態の表示が緑になっても、BSDからのインターネット接続はまだ確認されていません。NATが準備できた状態で次のMACROを実行します。
+5. **Q: CLOSE** または右上のWi-Fiボタンを再タップしBSD端末へ戻ります。
+6. 切断するにはWi-Fiパネルの **D: DISCONNECT**。再接続時はSSIDを指定してパスワードを再入力してください。切断・再接続後は新しいDHCP/DNS情報を反映するためMACROを再実行します。
+
+### パスワードを保存しない仕様
+
+- bsdM5はSSID・パスワードを永続設定として保存しません。起動時の自動接続も行いません。
+- パスワードはLCD上でマスクされ、アプリの一時入力バッファは接続要求の引き渡し時に、ワーカー側の一時資格情報は処理後に消去されます。パスワードをログへ出力しない設計です。
+- 電源OFF・再起動後、または切断後の新規接続には再入力が必要です。ゲストBSDのディスクにWi-Fiパスワードを書く必要はありません。
+- これはアプリの設計上の非保存方針です。C6側を含めた物理的な残留データの消去保証ではありません。
+
+## 5. MACRO — BSD側の初期化とネットワーク設定
+
+Wi-Fiボタンは **Tab5（NuttX）側** の接続設定、MACROは **ゲスト4.3BSD側** のシェル設定です。Wi-Fiへ接続しただけではBSDのIPアドレスや経路、DNSは設定されません。MACROは毎回の手作業を省くための固定コマンド列です。Wi-Fiなしでも /usr や端末、ローカルネットワークの準備に使えます。
+
+BSDのrootシェル `#` が入力可能な状態で右上の **MACRO** をタップし、**ENTER: RUN** を選択します。メニューの Q は閉じるだけです。実行中は物理キーボードで別のコマンドを打たないでください。途中で止めるには上部の **MACRO** ボタンをタップするか Ctrl+C。通常のキー入力も実行を中断します（Enterを除く）。中断しても完了済みの設定はそのままです。
+
+### 実行内容（オンライン時、最大14段階）
+
+| 順序 | BSDシェルへ送るコマンド | 用途 |
+| --- | --- | --- |
+| 1 | `ifconfig lo0 inet 127.0.0.1 up` | ループバックを有効にする |
+| 2 | `ifconfig qe0 inet 10.88.0.2 netmask 255.255.255.0 up` | ゲストの仮想Ethernetを設定 |
+| 3 | `PATH=/etc:/bin:/usr/bin:/usr/ucb; export PATH; TERM=vt100; export TERM` | コマンド検索先と端末種別を設定 |
+| 4 | `[ -f /usr/ucb/netstat ] || [ -f /usr/bin/netstat ] || /etc/mount /usr` | 必要に応じて /usr をマウント |
+| 5 | `echo nameserver <DHCPで取得したDNSのIPv4アドレス> > /etc/resolv.conf` | 有効なDNSが取得できた場合にゲストのDNSを設定 |
+| 6 | `route add default 10.88.0.1 1; netstat -rn \| grep '^default ' \| grep '10[.]88[.]0[.]1 '` | デフォルト経路を追加し確認 |
+| 7 | `mount` | マウント状態を表示 |
+| 8 | `ifconfig qe0` | ゲストIP・インターフェースを表示 |
+| 9 | `netstat -rn` | 経路表を表示 |
+| 10 | `ping 127.0.0.1 56 3` | 自分のループバックを確認 |
+| 11 | `ping 10.88.0.1 56 3` | Tab5の仮想ゲートウェイを確認 |
+| 12 | `ping 8.8.8.8 56 3` | 外部IPv4への疎通確認 |
+| 13 | `ping google.com 56 3` | DNS名前解決と外部疎通を確認 |
+| 14 | `netstat -in` | インターフェース・パケット統計を表示 |
+
+Wi-Fi/NATが未準備の場合は5、6、12、13を省いた10段階です。オンラインでもDNS情報がなければ5、13を省略します。ゲートウェイから応答が得られない場合は13をスキップします。表の手順番号はオンライン時の最大構成です。実際のマクロは各手順の完了確認用のechoを付加し、シェル終了値が非ゼロの場合は停止します。古いBSDのpingでは応答がなくても終了値0となることがあるため、表示された受信数と損失率も確認してください。
+
+MACROはfsck、swap、inetd起動、外部からのTelnet受付を行いません。/etc/resolv.confの変更を含むディスク書込みはRAM-COWに保持され、再起動で消えます。元のmicroSDディスクを変更しません。
+
+### ネットワーク構成と確認
 
 ```text
 BSD (qe0: 10.88.0.2/24)
@@ -65,7 +101,7 @@ Tab5 (gateway: 10.88.0.1/24, NAT44)
 Access point / Internet
 ```
 
-BSD シェルでの確認例：
+MACRO完了はインターネット接続成功を保証しません。BSDシェルでの確認例：
 
 ```sh
 ifconfig qe0
@@ -74,15 +110,15 @@ ping 10.88.0.1 56 3
 ping 8.8.8.8 56 3
 ```
 
-DNS と到達先が利用可能であれば、BSD の telnet クライアントで外部の許可されたホストへ接続できます（`telnet ホスト名 ポート番号`）。Telnet は平文通信です。個人情報・認証情報の入力には適しません。古い BSD が現代の HTTPS・SSH・暗号方式をそのまま利用できるとは限りません。
+Wi-Fi接続不能時はSSID、パスワード、2.4 GHzアクセスポイント、DHCPを確認します。Wi-Fi側のサブネットがBSDの固定リンク（10.88.0.0/24）と重なる場合は接続設定を拒否するため、重ならないネットワークを使用します。
 
-ゲストから外向きの NAT44 通信を想定しています。外部からの Telnet ログイン、ポート転送、inetd の自動公開は提供しません。Wi-Fi パスワードは本アプリの永続設定として保存しません。
+DNSと接続先が利用できれば、BSDのtelnetクライアントから外部の許可されたホストへ接続できます（`telnet ホスト名 ポート番号`）。Telnetは平文通信です。個人情報・認証情報の入力には適しません。古いBSDが現代のHTTPS・SSH・暗号方式をそのまま利用できるとは限りません。外向きNAT44のみで、外部からのログイン、ポート転送、inetdの自動公開は提供しません。
 
-## 5. 現時点の制約
+## 6. 現時点の制約
 
 - ネット接続の実機成功歴あり。ただし外部 ping のパケット損失が観測されており、全環境での安定動作は未確認。
 - USB HID の認識は実機確認歴あり、記号および Shift を含む全キーの確認は未完了。
-- PC 非依存の R42 統合状態は全機能回帰試験未完了。
+- 現行Tab5：FIX1でWi-Fi・USB非接続動作、FIX2でタッチ反応の正常化をユーザーが確認（2026-12-21）。詳細冷間起動ログ・定量タッチ試験・全機能回帰および量産型Tab5は未確認。公開ソースプレビューとは別の内部実機候補での結果です。
 - NuttX 本体・Tab5 ボード移植の公開と対応ファームウェアは今後の予定。
 - ゲストのデータは揮発性。ディスクや ROM は配布対象外。
 
@@ -100,20 +136,27 @@ The [pinned external disk source](https://github.com/narukeh/4.3BSD-Quasijarus/b
 
 Run the preparation command in section 2 on a PC; copy the verified QUASDISK.DSK manually to the root of an already prepared FAT32 card. The tool refuses to overwrite existing output. Do not use the compressed file on the SD card. The guest writes to volatile RAM-COW, not to the original image. Changes disappear on restart. ROMs are not supplied.
 
-### Boot and network
+### Boot and Wi-Fi (Tab5 host)
 
-Boot compatible firmware and wait for the single-user BSD shell's # prompt on the LCD. For networking:
+Boot compatible firmware and wait for the single-user BSD root shell's `#` prompt on the LCD. Wi-Fi is optional and does not connect automatically at startup.
 
-1. Tap Wi-Fi in the upper-right corner; choose S: SCAN, select an SSID (1–8 or touch), or choose M: ENTER SSID.
-2. Enter the masked password (empty for an open network), then Enter. Ctrl+C cancels an input field.
-3. Check DHCP IPv4 and NAT readiness; Q: CLOSE returns to the terminal.
-4. At the BSD shell prompt, tap MACRO, then ENTER: RUN. Wait for the shell steps (up to 14 when online) without typing over them. Touch the macro panel to cancel if necessary. The macro mounts /usr, configures loopback, qe0, TERM=vt100, gateway and DHCP-derived DNS, and checks connectivity. Completion is not proof that external connections work.
-5. Use the diagnostic commands above. The guest is 10.88.0.2/24, gateway 10.88.0.1/24, with outbound NAT44 through C6 Wi-Fi. D: DISCONNECT disconnects.
+1. Tap Wi-Fi at the upper right; choose S: SCAN. Select one of up to eight 2.4 GHz access points by number or touch, or choose M: ENTER SSID for a hidden or unlisted network. Manual SSID input supports 1–32 printable ASCII bytes.
+2. Enter the masked password on the physical keyboard (8–63 printable ASCII characters, or empty for an open network), then Enter. Backspace edits; Ctrl+C cancels an input field.
+3. Wait for DHCP; check the Tab5 IPv4 address, gateway, DNS and NAT readiness. A green Wi-Fi indicator does not by itself establish guest Internet connectivity.
+4. Q: CLOSE or tap Wi-Fi again to return to the terminal. D: DISCONNECT disconnects. Re-enter the credentials for a new connection, and rerun MACRO after reconnecting to apply the new DHCP/DNS information.
 
-Telnet to an authorized remote host is plaintext; do not send sensitive information. Modern TLS/SSH compatibility is not assured. No inbound port forwarding or automatic inetd exposure is provided. The application does not persist Wi-Fi passwords.
+The application does not persist Wi-Fi SSIDs or passwords; the password is masked, is not intentionally logged, and temporary application credential buffers are cleared after handing off and processing the connection request. Enter credentials again after reboot or disconnect. No password belongs in BSD's guest disk. This is the application's non-persistence policy, not a forensic guarantee of erasure throughout the C6 firmware.
 
-External connectivity has been demonstrated in earlier hardware tests, but packet loss and full R42 hardware regression remain open. The modified NuttX platform and firmware will be released separately.
+### MACRO (guest BSD setup)
+
+Wi-Fi connects the NuttX host; MACRO initializes the separate BSD guest. At the BSD root shell's `#` prompt, tap MACRO, then ENTER: RUN. Do not type over the running macro. Tap the top MACRO button or press Ctrl+C to cancel; other physical keys except Enter also interrupt the macro. Completed steps are not rolled back.
+
+The exact command sequence is shown in section 5 (up to 14 steps): enable loopback and qe0, set PATH and TERM=vt100, mount /usr if required, configure DHCP-derived DNS and default route (when available), list mounts/interfaces/routes, ping loopback, gateway, external IPv4 and a DNS hostname, then show packet statistics. Offline mode runs ten steps without DNS, default route or external probes. Online without DNS skips the two DNS steps; DNS probing is skipped when no gateway reply is observed. The macro stops on nonzero shell status; successful completion alone is not proof of connectivity — check received packets and packet loss. It does not run fsck, swap, or enable inbound services. Guest changes, including resolv.conf, are volatile RAM-COW.
+
+The guest is 10.88.0.2/24 and the Tab5 TAP gateway is 10.88.0.1/24. Avoid overlapping Wi-Fi subnets. Outbound NAT44 only; no inbound port forwarding or automatic inetd exposure. Telnet to an authorized remote host is plaintext; do not send sensitive information. Modern TLS/SSH compatibility is not assured.
+
+External connectivity has been demonstrated in earlier hardware tests. The user confirmed Wi-Fi and USB-disconnected operation on the current Tab5 with FIX1 and normal touch response with FIX2 (2026-12-21). Detailed network and standalone regression tests, exact image hashes and production-chip Tab5 acceptance remain open. The modified NuttX platform and firmware are not distributed here.
 
 ## USBシリアル未接続 / Standalone operation
 
-対応ファームウェアの既定設定はPCシリアルモニタを必要としない構成を目指します。LCD・A164/USBキーボードで操作する設計です。シリアルデバッグを有効化したビルドは別扱いです。現時点ではホスト試験のみ完了し、PC未接続の実機冷間起動およびNuttXボードログの非ブロッキング性は未確認です。
+対応ファームウェアの既定設定はPCシリアルモニタを必要としない構成を目指します。LCD・A164/USBキーボードで操作する設計です。シリアルデバッグを有効化したビルドは別扱いです。現行Tab5のFIX1でUSB非接続動作をユーザーが確認しました。独立電源からの冷間起動の詳細、NuttXボードログの非ブロッキング性の網羅的確認、および量産型Tab5は未確認です。

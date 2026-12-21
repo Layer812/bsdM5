@@ -44,3 +44,9 @@ Every checked item must refer to a reproducible test, log, commit and hardware i
 - [ ] Current Tab5: exact candidate verified on hardware
 - [ ] Production ESP32-P4 Tab5: board/chip revision and memory/flash layout confirmed, same acceptance suite passed with USB serial monitor absent
 - [ ] User's final release approval after standards/rights review; no full firmware publication before this
+
+## Current-board partial evidence (2026-12-21)
+- User confirmed Wi-Fi and USB-disconnected operation on the internal FIX1 candidate.
+- [x] Internal FIX2 touch response: user reports normal operation of the previously problematic buttons. This is qualitative hardware evidence, not completion of the ten-tap/held-press/boundary test or full regression suite.
+- [x] User guide describes Wi-Fi setup, credential non-persistence, and each MACRO shell step, including offline conditions and interpretation of ping results.
+- [ ] Exact FIX2 image hashes, quantitative touch acceptance, full current-board regression, production-board testing, licensing and standards review remain open. Public preview is not a firmware release.

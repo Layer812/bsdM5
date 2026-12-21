@@ -85,3 +85,7 @@ See docs/COPYRIGHT_AUDIT.md for the specific pending files. No NuttX core/board 
 [2026-12-21 FIX1 ADDITIONAL CURRENT-BOARD REPORT]
 - User confirms Wi-Fi and operation with USB disconnected on the current Tab5. Detailed independent-power cold-boot log, external TCP/DNS/packet-loss evidence and production-board testing remain pending.
 - User reports MACRO and Wi-Fi touch buttons sometimes require repeated presses. Internal FIX2 improves event handling and touch tolerance; host regressions pass. Target build and physical verification remain pending. No new firmware or private platform sources published.
+
+[2026-12-21 FIX2 CURRENT BOARD REPORT]
+- User reports touch response is now normal after the FIX2 candidate. Treat this as qualitative current-board hardware confirmation of the MACRO/Wi-Fi touch correction; no measured ten-tap/held-press/boundary results, image hash or full regression report were supplied.
+- User-facing JP/EN guide updated with Wi-Fi setup, non-persistence of credentials, manual reconnection and actual MACRO steps (14 online, 10 offline, conditional DNS), cancellation and validation. Documentation-only update; private FIX2 application source remains in the internal development repository. No firmware, ROM, disk, or modified NuttX platform publication. Production Tab5 release gate remains open.
