@@ -72,3 +72,7 @@ See docs/COPYRIGHT_AUDIT.md for the specific pending files. No NuttX core/board 
 [2026-12-20 NATIVE BUILD UPDATE]
 - The standalone internal R42 candidate passed the user's WSL2 native compile/link and ESP32-P4 BIN generation, with the required config/symbol checks completed. The image checksum is valid. This is evidence for the internal build path only, not standalone reproduction of the public preview.
 - Current-board and production-board hardware remain NOT TESTED. APP placement and boot-mode compatibility are still pending; no flash, SD write or firmware publication performed.
+
+[2026-12-21 CURRENT TAB5 HARDWARE EVALUATION]
+- User reports the internal standalone candidate reaches the KA630 ROM prompt on LCD, but stops there without sending the automatic single-user boot command. Hardware acceptance FAILED; not a BSD shell or standalone success.
+- Internal FIX1 retains the ordered diagnostic event sequence rather than relying on polling transient register values. Burst-event/one-shot acknowledged command host regression PASS; root cause and fix remain unconfirmed on hardware. No firmware or NuttX board/core publication.
