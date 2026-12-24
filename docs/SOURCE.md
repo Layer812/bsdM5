@@ -47,22 +47,18 @@ bsdM5 向けに改修した NuttX 本体、Tab5 ボード／アーキテクチ�
 
 その他の外部依存：TinyUSB、Espressif HAL、ESP-Hosted 等。権利と出典は [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) を参照。
 
-## 現状と今後
+## ファームウェアと対応状況
 
-- 過去の実機では BSD シェル・LCD・キーボード・Wi-Fi を個別確認。外部ネット疎通も確認歴あり。
-- 公開用ソースの C6 プロトコル、VT100 パーサー、設定マクロのホストテストを実施。
-- 未確認：公開用ソース全体のクロスビルド、R42 の全機能実機回帰、ROMを含む実環境での公開用ソース生成ツールの統合試験。
-- 次工程：NuttX コーディング規約準拠、Tab5ボード実装の公開、再現ビルド、実機テスト（USBキー、ネット損失、操作・起動安定性）、ファームウェアと正式手順の公開。
-- 今後も BSDディスク・ROM等の権利が独立するデータはソースと分離します。
+現状版ファームウェアは [M5Stack WebBurner](https://burner.m5stack.com/8LSQ7V) で公開しています。ESP32-P4 rev 1.3 の Tab5 で動作確認済みですが、rev 3.0 における動作は未確認です。このリポジトリだけでの完全な再現ビルドはまだできません。BSDディスク・ROM等の権利が独立するデータはソースと分離します。
 
 ## English
 
 The source tree contains the R42-based application, adapted SIMH translation units, C6 protocol/UI, RAM-COW, terminal and keyboard code, source-staging metadata, and host tests. Unmodified SIMH source is referenced by a fixed upstream commit and Git blob IDs. The staging command above only assembles local source inputs; it requires authorisation for the externally obtained ROM headers, and is not a firmware build.
 
-The bsdM5-specific NuttX core and Tab5 board/architecture port, including its low-level PSRAM, SD and C6 integration, will be published after bringing it into compliance with Apache NuttX coding standards. A full standalone build is therefore not yet possible from this repository. Reproducible build directions and firmware will follow. Earlier hardware tests demonstrated BSD shell, LCD, keyboard and external network operation; full R42 hardware regression, keyboard coverage and network loss remain to be tested and improved. The source preview's host protocol, terminal and macro tests have been run, but not a complete cross-build.
+The bsdM5-specific NuttX core and Tab5 board/architecture port, including its low-level PSRAM, SD and C6 integration, will be published after bringing it into compliance with Apache NuttX coding standards. A full standalone build is therefore not yet possible from this repository. Reproducible build directions will follow with the platform source. The as-is firmware is available via [M5Stack WebBurner](https://burner.m5stack.com/8LSQ7V). BSD shell, LCD, keyboard and external network operation have been demonstrated on revision 1.3 hardware; production revision 3.0 remains unverified. A complete cross-build from this public source preview has not been demonstrated.
 
 ## Standalone console / 単独動作ビルド設定
 
-Default: CONFIG_EXAMPLES_SIMHP4_BSD_SERIAL_DEBUG=n, CONFIG_DEV_NULL=y. Start simhbsd in its own NuttX task group so dup2 does not change an unrelated shell or service. No USB serial input or per-character TX is required in this mode; LCD/UI and hardware input remain active. Debug builds opt in with SERIAL_DEBUG=y; serial logging may wait for the host. The NuttX board port still needs validation of /dev/null registration, low-level USB/logging and startup scheduling without a cable. Host tests only; no target build or hardware result yet.
+Default: CONFIG_EXAMPLES_SIMHP4_BSD_SERIAL_DEBUG=n, CONFIG_DEV_NULL=y. Start simhbsd in its own NuttX task group so dup2 does not change an unrelated shell or service. No USB serial input or per-character TX is required in this mode; LCD/UI and hardware input remain active. Debug builds opt in with SERIAL_DEBUG=y; serial logging may wait for the host. Operation without a PC serial monitor has been demonstrated on rev 1.3 hardware; exhaustive startup and rev 3.0 testing remain unverified.
 
-Host tests: `bash nuttx_bsd_singleuser/tests/r42/run_host.sh` (includes new standalone-console tests), plus `python3 nuttx_bsd_singleuser/tests/test_prepare_new_sd.py`. See bsd.txt and docs/COPYRIGHT_AUDIT.md.
+Host tests: `bash nuttx_bsd_singleuser/tests/r42/run_host.sh` (includes standalone-console tests), plus `python3 nuttx_bsd_singleuser/tests/test_prepare_new_sd.py`. See [copyright and provenance information](COPYRIGHT_AUDIT.md).
