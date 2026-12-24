@@ -1,8 +1,8 @@
 # 利用ガイド / User guide
 
-公開ソースプレビュー R42 / 操作説明更新 2026-12-21
+現状版 / As-is preview
 
-**以下は対応ファームウェアの公開後に利用するための操作説明です。現在はファームウェア／NuttX 移植本体を同梱していません。書き込み手順ではありません。**
+**ファームウェアは [M5Stack WebBurner](https://burner.m5stack.com/8LSQ7V) から導入できます。** 以下は導入後の操作説明です。この GitHub リポジトリにはファームウェアバイナリや改修済み NuttX 本体を同梱していません。
 
 ## 1. 必要なもの
 
@@ -118,15 +118,15 @@ DNSと接続先が利用できれば、BSDのtelnetクライアントから外�
 
 - ネット接続の実機成功歴あり。ただし外部 ping のパケット損失が観測されており、全環境での安定動作は未確認。
 - USB HID の認識は実機確認歴あり、記号および Shift を含む全キーの確認は未完了。
-- 現行Tab5：FIX1でWi-Fi・USB非接続動作、FIX2でタッチ反応の正常化をユーザーが確認（2026-12-21）。詳細冷間起動ログ・定量タッチ試験・全機能回帰および量産型Tab5は未確認。公開ソースプレビューとは別の内部実機候補での結果です。
-- NuttX 本体・Tab5 ボード移植の公開と対応ファームウェアは今後の予定。
+- ESP32-P4 rev 1.3 の Tab5 で起動、Wi-Fi、USBシリアル非接続時の動作、タッチ操作を確認しています。rev 3.0（量産型）は未確認です。
+- NuttX 本体・Tab5 ボード移植のソースはコーディング規約に準拠させた後に公開予定です。ファームウェアは WebBurner で公開しています。
 - ゲストのデータは揮発性。ディスクや ROM は配布対象外。
 
 ---
 
 ## English
 
-These instructions describe the intended operation of a compatible firmware release. No flashable package or modified NuttX platform is supplied in this source preview.
+Install the as-is preview firmware via [M5Stack WebBurner](https://burner.m5stack.com/8LSQ7V). These instructions cover operation after installation. This GitHub source preview does not include the firmware binary or modified NuttX platform.
 
 ### Hardware and disk
 
@@ -155,8 +155,10 @@ The exact command sequence is shown in section 5 (up to 14 steps): enable loopba
 
 The guest is 10.88.0.2/24 and the Tab5 TAP gateway is 10.88.0.1/24. Avoid overlapping Wi-Fi subnets. Outbound NAT44 only; no inbound port forwarding or automatic inetd exposure. Telnet to an authorized remote host is plaintext; do not send sensitive information. Modern TLS/SSH compatibility is not assured.
 
-External connectivity has been demonstrated in earlier hardware tests. The user confirmed Wi-Fi and USB-disconnected operation on the current Tab5 with FIX1 and normal touch response with FIX2 (2026-12-21). Detailed network and standalone regression tests, exact image hashes and production-chip Tab5 acceptance remain open. The modified NuttX platform and firmware are not distributed here.
+External connectivity, USB-serial-disconnected operation and normal touch response have been demonstrated on ESP32-P4 rev 1.3 Tab5 hardware. Network stability across different environments and revision 3.0 production silicon compatibility remain unverified. The firmware is available on WebBurner; the modified NuttX platform is not distributed in this repository.
 
 ## USBシリアル未接続 / Standalone operation
 
-対応ファームウェアの既定設定はPCシリアルモニタを必要としない構成を目指します。LCD・A164/USBキーボードで操作する設計です。シリアルデバッグを有効化したビルドは別扱いです。現行Tab5のFIX1でUSB非接続動作をユーザーが確認しました。独立電源からの冷間起動の詳細、NuttXボードログの非ブロッキング性の網羅的確認、および量産型Tab5は未確認です。
+通常の操作にPCのUSBシリアルモニタは不要です。LCDとA164/対応USBキーボードを使用します。rev 1.3 の Tab5 で USBシリアル未接続の動作を確認していますが、すべての電源条件および rev 3.0 での動作は未確認です。
+
+A PC serial monitor is not required for normal use. Use the LCD and a supported physical keyboard. Operation without a USB serial monitor has been demonstrated on rev 1.3 hardware; not all power-on conditions or rev 3.0 hardware have been verified.
