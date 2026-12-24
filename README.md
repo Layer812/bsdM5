@@ -19,6 +19,14 @@ bsdM5 uses SIMH to emulate a MicroVAX II (KA630) running 4.3BSD Quasijarus. The 
 - Connect an A164 or supported USB HID keyboard.
 - Use the Wi-Fi panel and MACRO to configure guest networking. Wi-Fi credentials are not saved by the application.
 
+### BSD disk image
+
+- Reference image: [narukeh/4.3BSD-Quasijarus — quasdisk.dsk.xz](https://github.com/narukeh/4.3BSD-Quasijarus/blob/1e1785f1933c5393890301eb354250a05c155b3f/quasdisk.dsk.xz) (pinned revision).
+- Extract the XZ archive, rename the resulting disk to `QUASDISK.DSK`, and place it in the root of a FAT32 microSD card.
+- The decompressed reference image is 622,932,480 bytes. See the [disk preparation guide](docs/USER_GUIDE.md#2-bsd-ディスクの準備) for SHA-256 verification and an extraction tool.
+
+The guest disk is not included with bsdM5. Check the source's rights and terms before obtaining or using it.
+
 This is an experimental, as-is release. Revision 1.3 hardware has been tested; revision 3.0 compatibility, full USB keyboard coverage and network stability across different environments have not yet been verified. Guest disk changes use volatile RAM-COW and are lost on restart.
 
 ## 日本語
@@ -37,6 +45,14 @@ bsdM5 は SIMH により MicroVAX II（KA630）をエミュレートし、4.3BSD
 - [利用ガイド](docs/USER_GUIDE.md) に沿って、FAT32 の microSD カードと利用許諾を確認した BSD ディスクを用意します。
 - A164 または対応 USB HID キーボードを接続します。
 - Wi-Fi と MACRO でゲスト側のネットワークを設定します。Wi-Fi のパスワードはアプリケーションに保存しません。
+
+### BSD ディスクイメージの取得元
+
+- 参照イメージ：[narukeh/4.3BSD-Quasijarus — quasdisk.dsk.xz](https://github.com/narukeh/4.3BSD-Quasijarus/blob/1e1785f1933c5393890301eb354250a05c155b3f/quasdisk.dsk.xz)（固定コミット）。
+- XZ ファイルを展開し、`QUASDISK.DSK` にリネームして FAT32 の microSD カードのルート直下に配置してください。
+- 展開後のサイズは 622,932,480 バイトです。SHA-256 の照合方法と展開ツールは [ディスク準備ガイド](docs/USER_GUIDE.md#2-bsd-ディスクの準備) を参照してください。
+
+bsdM5 にはゲストディスクを同梱していません。取得・利用前に配布元の権利および利用条件をご確認ください。
 
 現状版は実験的な公開です。rev 1.3 の実機で動作を確認していますが、rev 3.0 の動作、USB キーボードの全キー、さまざまなネットワーク環境での安定性は未確認です。ゲストのディスク変更は RAM-COW に保持され、再起動で消えます。
 
