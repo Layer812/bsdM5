@@ -1,46 +1,57 @@
 # bsdM5 — 4.3BSD on M5Stack Tab5
 
-M5Stack Tab5（ESP32-P4）で SIMH により MicroVAX II（KA630）をエミュレートし、4.3BSD Quasijarus を動かすプロジェクトです。Tab5 の液晶・キーボードを端末として利用し、ESP32-C6 経由の Wi-Fi から BSD ゲストの外向きネットワーク接続を行います。
-
-**現在の公開範囲：R42 を基にしたアプリケーション／SIMH 移植ソースのプレビュー（2026-12-20）。** bsdM5 用に変更した NuttX 本体・Tab5 ボードサポートは Apache NuttX のコーディング規約に準拠するよう整備した後に公開予定です。上流の Apache NuttX 自体は既に公開されています。このリポジトリだけで実機用ファームウェアを完成・書き込みできる状態ではありません。
-
-## 利用案内
-
-- [使い方・ネット接続・SDカードとBSDディスクの準備（日本語／English）](docs/USER_GUIDE.md)
-- [ソース構成・上流ソースの取得・開発引き継ぎ（日本語／English）](docs/SOURCE.md)
-- [ライセンスと著作権](LICENSE.md) / [第三者クレジット](THIRD_PARTY_NOTICES.md)
-
-
-### 開発引き継ぎ・公開判定（2026-12-20 追記）
-
-- [開発共通規約・公開範囲（rule.txt）](rule.txt)
-- [実装・検証・未解決事項と次工程（bsd.txt）](bsd.txt)
-- [公開前チェックリスト](docs/RELEASE_CHECKLIST.md)
-
-公開版にはSIMH由来の移植コードとbsdM5アプリケーションの実ファイルがありますが、NuttX本体のTab5移植差分、ゲストBSDディスクおよびROMは含まれません。
-
-- [著作権監査・単独動作対応](docs/COPYRIGHT_AUDIT.md)
-
-### 開発状況
-
-- MicroVAX II の実命令エミュレーション、RQ/MSCP ディスク、XQ/DEQNA 相当のゲスト Ethernet。
-- Tab5 液晶（横1280×720、VT100端末）、A164 キーボードと USB HID キーボード対応（USBの全キー実機確認は未完了）。
-- 元ディスクを読み取り専用で開き、書き込みは揮発性 RAM-COW に保持。
-- Wi-Fi SSID 選択、DHCP、ゲスト TAP/NAT44、BSD 設定マクロ。外部ネットワーク接続の実機確認歴がありますが、パケット損失の改善・再検証は継続中。
-- 内部R42候補の現行Tab5実機では、FIX1でWi-Fi接続・USB非接続動作、FIX2でMACRO/Wi-Fiのタッチ反応の正常化をユーザーが確認しました（2026-12-21）。量産型Tab5の評価、全機能回帰試験、公開ソースからの完全ビルドは未完了です。
-
-ファームウェアバイナリ、BSD ディスクイメージ、ROM データ、NuttX 本体の移植差分は同梱しません。
-
-### USBシリアルモニタについて
-
-単独動作向けの既定設定では bsdM5 タスクの標準入出力を `/dev/null` に切り替え、SIMH出力をLCD/UIに送ります。シリアルデバッグは `CONFIG_EXAMPLES_SIMHP4_BSD_SERIAL_DEBUG=y` のときのみ有効です。現行Tab5のFIX1でUSB非接続動作をユーザーが確認しました。独立電源からの冷間起動の詳細・NuttXボード初期化とログ、量産型の評価は別途必要です。
+[**Install with M5Stack WebBurner**](https://burner.m5stack.com/8LSQ7V) · [User Guide / 利用ガイド](docs/USER_GUIDE.md)
 
 ## English
 
-bsdM5 runs 4.3BSD Quasijarus on M5Stack Tab5 (ESP32-P4) using SIMH's MicroVAX II emulation. The local LCD and keyboards act as a terminal; outbound guest networking uses the ESP32-C6 Wi-Fi connection.
+I've released a port of 4.3BSD for the M5Stack Tab5 — for now, just as-is.
 
-This is an R42-based **application and SIMH port source preview**, dated 2026-12-20. The bsdM5-specific NuttX core/board port will be published after it complies with Apache NuttX coding standards. Upstream Apache NuttX is already public. This repository is not yet a standalone firmware build or flash package.
+I ported it to see how the NuttX drivers for the Tab5 behave in practice. Wi-Fi and a number of other features are already working.
 
-The current Tab5 was user-tested for Wi-Fi and USB-disconnected operation on internal FIX1, and normal touch response on FIX2 (2026-12-21). These results do not qualify the public source preview or production-chip hardware for release. Wi-Fi credentials are not persisted by the application; see the MACRO command sequence in the user guide.
+My Tab5 uses ESP32-P4 revision 1.3, so I'd like to confirm the port on revision 3.0 (production silicon) before contributing the Tab5 support back to Apache NuttX. If you try it and it runs on yours, I'd love to hear about it!
 
-See the [user guide](docs/USER_GUIDE.md), [source and development guide](docs/SOURCE.md), [licensing](LICENSE.md), and [third-party notices](THIRD_PARTY_NOTICES.md). Disk images, ROMs, firmware binaries and the modified NuttX platform are not distributed here. Guest networking has worked in earlier hardware tests; USB keyboard coverage, network stability and R42 full hardware regression remain open.
+bsdM5 uses SIMH to emulate a MicroVAX II (KA630) running 4.3BSD Quasijarus. The Tab5's LCD and a physical keyboard serve as the terminal, and outbound guest networking uses the ESP32-C6 Wi-Fi connection.
+
+### Getting started
+
+- Install the preview firmware via [M5Stack WebBurner](https://burner.m5stack.com/8LSQ7V).
+- Prepare a FAT32 microSD card and an authorized BSD disk image using the [user guide](docs/USER_GUIDE.md).
+- Connect an A164 or supported USB HID keyboard.
+- Use the Wi-Fi panel and MACRO to configure guest networking. Wi-Fi credentials are not saved by the application.
+
+This is an experimental, as-is release. Revision 1.3 hardware has been tested; revision 3.0 compatibility, full USB keyboard coverage and network stability across different environments have not yet been verified. Guest disk changes use volatile RAM-COW and are lost on restart.
+
+## 日本語
+
+4.3BSD の M5Stack Tab5 移植版を、とりあえず現状版で公開しました。
+
+NuttX 向けの Tab5 ドライバの動作を確認するために移植したものです。Wi-Fi など、いろいろな機能が動いています。
+
+手元の Tab5 は CPU リビジョン 1.3 なので、3.0（量産型）で動作を確認してから、Tab5 対応を Apache NuttX に還元しようと思っています。お試しいただいて「動いたよ」と教えてもらえると嬉しいです！
+
+bsdM5 は SIMH により MicroVAX II（KA630）をエミュレートし、4.3BSD Quasijarus を動かすプロジェクトです。Tab5 の液晶と物理キーボードを端末として使用し、ESP32-C6 経由の Wi-Fi で BSD ゲストから外部ネットワークに接続できます。
+
+### 使い方
+
+- [M5Stack WebBurner](https://burner.m5stack.com/8LSQ7V) からファームウェアを導入します。
+- [利用ガイド](docs/USER_GUIDE.md) に沿って、FAT32 の microSD カードと利用許諾を確認した BSD ディスクを用意します。
+- A164 または対応 USB HID キーボードを接続します。
+- Wi-Fi と MACRO でゲスト側のネットワークを設定します。Wi-Fi のパスワードはアプリケーションに保存しません。
+
+現状版は実験的な公開です。rev 1.3 の実機で動作を確認していますが、rev 3.0 の動作、USB キーボードの全キー、さまざまなネットワーク環境での安定性は未確認です。ゲストのディスク変更は RAM-COW に保持され、再起動で消えます。
+
+## Source and licenses / ソースとライセンス
+
+- [利用ガイド・ディスクの準備・Wi-Fi・MACRO / User guide](docs/USER_GUIDE.md)
+- [ソース構成と上流 SIMH / Source guide](docs/SOURCE.md)
+- [License / ライセンス](LICENSE.md) · [Third-party notices / 第三者クレジット](THIRD_PARTY_NOTICES.md)
+
+This GitHub repository provides the application and SIMH port source preview. Firmware is available separately through WebBurner. The bsdM5-specific NuttX platform and Tab5 board modifications will be published after alignment with Apache NuttX coding standards; a complete firmware build from this public repository alone is not yet possible. BSD disk images and ROM data are not distributed in this repository.
+
+この GitHub リポジトリではアプリケーションと SIMH の移植ソースをプレビュー公開しています。ファームウェアは WebBurner から提供します。NuttX 本体の Tab5 向け改修は Apache NuttX のコーディング規約に準拠させた後に公開予定です。現時点ではこのリポジトリだけでファームウェアを完全にビルドすることはできません。BSD ディスクイメージと ROM データは本リポジトリに同梱しません。
+
+## Feedback / 動作報告
+
+Reports are welcome via [GitHub Issues](https://github.com/Layer812/bsdM5/issues), especially on ESP32-P4 rev 3.0 units. Please include the CPU revision, firmware version, and what worked (or did not work).
+
+[GitHub Issues](https://github.com/Layer812/bsdM5/issues) で CPU リビジョン、ファームウェアのバージョン、動作した機能や問題点を教えていただけると助かります。特に rev 3.0 の動作報告を歓迎します。
