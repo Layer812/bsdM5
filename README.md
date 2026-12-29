@@ -2,6 +2,17 @@
 
 [**Install with M5Stack WebBurner**](https://burner.m5stack.com/8LSQ7V) · [User Guide / 利用ガイド](docs/USER_GUIDE.md)
 
+## 2026-12-29 — R9 FIX5 integration validation
+
+**Native SDMMC read/write and SDIO Wi-Fi work together on a physical Tab5.** The BSD R9 FIX5 development build combines the PR02 R5.5 RC2 SDMMC candidate with the PR08 SDIO/C6 candidate and shared-host arbitration. The tester confirmed external ping replies and a matching file copy while Wi-Fi was active.
+
+- [Hardware validation and source details / 実機検証記録](docs/PR02_PR08_VALIDATION.md)
+- [R9 application source overlay / R9アプリ差分](validation/r9-fix5/README.md)
+
+The WebBurner link above still targets the earlier R42 preview, not R9 FIX5. The R9 candidate is not a new binary release and the NuttX driver changes have not yet been merged upstream.
+
+**2026-12-29 実機確認：** PR02の4bit SDMMC RWとPR08のSDIO Wi-Fiを共通ホスト制御で統合し、BSD上で通信中のファイル書き込み・照合を確認しました。R9 FIX5は検証用開発版です。既存WebBurner版（RAM-COW）とは異なります。
+
 ## English
 
 I've released a port of 4.3BSD for the M5Stack Tab5 — for now, just as-is.
@@ -27,7 +38,7 @@ bsdM5 uses SIMH to emulate a MicroVAX II (KA630) running 4.3BSD Quasijarus. The 
 
 The guest disk is not included with bsdM5. Check the source's rights and terms before obtaining or using it.
 
-This is an experimental, as-is release. Revision 1.3 hardware has been tested; revision 3.0 compatibility, full USB keyboard coverage and network stability across different environments have not yet been verified. Guest disk changes use volatile RAM-COW and are lost on restart.
+This is an experimental, as-is release. Revision 1.3 hardware has been tested; revision 3.0 compatibility, full USB keyboard coverage and network stability across different environments have not yet been verified. Guest disk changes in the earlier WebBurner preview use volatile RAM-COW and are lost on restart. The separate R9 FIX5 development build verified direct persistent writes.
 
 ## 日本語
 
@@ -54,7 +65,7 @@ bsdM5 は SIMH により MicroVAX II（KA630）をエミュレートし、4.3BSD
 
 bsdM5 にはゲストディスクを同梱していません。取得・利用前に配布元の権利および利用条件をご確認ください。
 
-現状版は実験的な公開です。rev 1.3 の実機で動作を確認していますが、rev 3.0 の動作、USB キーボードの全キー、さまざまなネットワーク環境での安定性は未確認です。ゲストのディスク変更は RAM-COW に保持され、再起動で消えます。
+現状版は実験的な公開です。rev 1.3 の実機で動作を確認していますが、rev 3.0 の動作、USB キーボードの全キー、さまざまなネットワーク環境での安定性は未確認です。従来のWebBurner版ではゲストのディスク変更はRAM-COWに保持され、再起動で消えます。別のR9 FIX5開発版では直接保存を実機検証しました。
 
 ## Source and licenses / ソースとライセンス
 

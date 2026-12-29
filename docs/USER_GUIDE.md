@@ -1,5 +1,8 @@
 # 利用ガイド / User guide
 
+> このガイドは公開中のR42 WebBurnerプレビューを対象とします。R9 FIX5開発版ではSDイメージへの直接書き込みとWi-Fi共存を実機確認済みです。[実機検証記録](PR02_PR08_VALIDATION.md)。R9 FIX5のファームウェアは未公開です。
+
+
 現状版 / As-is preview
 
 **ファームウェアは [M5Stack WebBurner](https://burner.m5stack.com/8LSQ7V) から導入できます。** 以下は導入後の操作説明です。この GitHub リポジトリにはファームウェアバイナリや改修済み NuttX 本体を同梱していません。

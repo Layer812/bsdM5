@@ -1,0 +1,51 @@
+{
+  "public_base": "9273e77fd9d4d3aaf94b390d1772cb37139db966",
+  "note": "Exact staged R9 application updates with public copyright attribution retained; kernel/board changes are not included. Prior R42 WebBurner source remains unmodified.",
+  "files": {
+    "nuttx_bsd_singleuser/src/bsd_a164_keyboard.c": {
+      "public_preimage": "2f348f514e52896f546b444e3e380ff7bdb69e33",
+      "tested_stage_preimage": "79e9d36e5c70f4c8f765c764f9e9c22486cfbb0f",
+      "public_overlay_postimage": "740fe3ca5bb6f8379966374ea2dfd565c44f4d5a"
+    },
+    "nuttx_bsd_singleuser/src/bsd_usb_keyboard.c": {
+      "public_preimage": "bcf78ac7a65d01d2a321837f87436a6ef307dc1a",
+      "tested_stage_preimage": "ef4302de20d6c2646b459e5e840dfaed2c3cc750",
+      "public_overlay_postimage": "bf31a2868a64ab3832c7eecd39fb7efbb301c562"
+    },
+    "nuttx_bsd_singleuser/src/bsd_lcd_terminal.c": {
+      "public_preimage": "45ff87a42620e306395cea9869db049b999811de",
+      "tested_stage_preimage": "302fa71596a7c7f9fc19ed8a4d0cedcf02e48688",
+      "public_overlay_postimage": "36eda646045f003cc5503fc60dc299500a622f1a"
+    },
+    "nuttx_bsd_singleuser/src/bsd_rq0_nuttx.c": {
+      "public_preimage": "5aefec9396dd3d355c69a4c6e7a1667ffba733e9",
+      "tested_stage_preimage": "9e901e0fcf66671953c8469c6d49636c7d3056ec",
+      "public_overlay_postimage": "194f72b1794060fd03581b8bd1f17310d6accfa9"
+    },
+    "nuttx_bsd_singleuser/src/bsd_rq0_nuttx.h": {
+      "public_preimage": "3ccec758c87c208b0c88f3f20cd46fe4d5817af2",
+      "tested_stage_preimage": "7910805ec3f854dd0e0d7fcd633822521ae3ffde",
+      "public_overlay_postimage": "15d95c27651dfa7771a918e7af94a32f5d9750c8"
+    },
+    "nuttx_bsd_singleuser/nuttx_app/simhbsd_main.c": {
+      "public_preimage": "35a0f1bb2801a7c1b3ed0eb97c817c9ea7f6fab7",
+      "tested_stage_preimage": "35a0f1bb2801a7c1b3ed0eb97c817c9ea7f6fab7",
+      "public_overlay_postimage": "3db8813487cf5e2d40ebe3b63bd5bcbef4a9904c"
+    },
+    "nuttx_bsd_singleuser/src/bsd_c6_ui.c": {
+      "public_preimage": "eb421903db9b2e182f93d10ebe6f77c2c9dbab60",
+      "tested_stage_preimage": "32ebb382f92fb0eb6a42de6669b363b48bdedaba",
+      "public_overlay_postimage": "36a1fcb69f54b7ea60ee4b238e3f88ece70e3d8a"
+    },
+    "nuttx_bsd_singleuser/src/bsd_c6_wifi.c": {
+      "public_preimage": "98f1f74ee793def4e7bc4f01733bf6adfe5e8ad9",
+      "tested_stage_preimage": "6affc40ce4eb6237c793b15b25c7be4554f6c9e4",
+      "public_overlay_postimage": "1462b2016aec081b80f15e25c6ec7938e328dc99"
+    },
+    "simh/native/sim_console_nuttx.c": {
+      "public_preimage": "bb71e1c12d6df9f819df38534e0a8f42feaecb04",
+      "tested_stage_preimage": "76908631d2b56453213e5b04d95d26b6fbded7bb",
+      "public_overlay_postimage": "6822d8d16b498a392cdc2516cd7b45ed4debe124"
+    }
+  }
+}
