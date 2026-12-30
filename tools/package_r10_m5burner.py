@@ -13,7 +13,6 @@ APP_BYTES = 1459296
 APP_OFFSET = 0x2000
 FLASH_BYTES = 16 * 1024 * 1024
 NAME = "bsdM5_R10_FIX1_ST7121_ST7123_16MB_M5Burner.bin"
-DEFAULT = Path(r"F:\build\tmp\BSDM5_R10_LCD_AUTO_FIX1_COM7_20261230-224843_85cc8815\output\nuttx.bin")
 
 def need(condition, message):
     if not condition:
@@ -63,8 +62,8 @@ def package(source, output_dir):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--source",type=Path,default=DEFAULT)
-    p.add_argument("--output-dir",type=Path,default=Path(r"F:\build\tmp"))
+    p.add_argument("--source",type=Path,required=True)
+    p.add_argument("--output-dir",type=Path,default=Path.cwd())
     a=p.parse_args()
     package(a.source,a.output_dir)
 
