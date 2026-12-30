@@ -1,0 +1,10 @@
+{
+  "profile": "R11 PR03 HW MADCTL app candidate",
+  "r10_public_base": "9273e77fd9d4d3aaf94b390d1772cb37139db966",
+  "r10_overlay": "validation/r10-fix1/APP_SOURCE.patch",
+  "path": "nuttx_bsd_singleuser/src/bsd_lcd_terminal.c",
+  "r10_overlay_postimage": "fdfe7dec44e92c347880bb533d1c4f88a742c9a7",
+  "r11_postimage": "a66dc4af3323deac972c2b4293d8afdfb5c835cb",
+  "driver_requirement": "PR03 R3 ST7121 MADCTL 03 (no CPU copy)",
+  "hardware": "standalone LCD/touch passed both; full BSD regression pending"
+}

@@ -1,0 +1,49 @@
+diff --git a/nuttx_bsd_singleuser/src/bsd_lcd_terminal.c b/nuttx_bsd_singleuser/src/bsd_lcd_terminal.c
+--- a/nuttx_bsd_singleuser/src/bsd_lcd_terminal.c
++++ b/nuttx_bsd_singleuser/src/bsd_lcd_terminal.c
+@@ -229,22 +229,17 @@
+ static struct fb_videoinfo_s v;
+ static struct fb_planeinfo_s p;
+ static unsigned rotated;
+-static bool lcd_reverse_180;
+-/* Board's existing AUTO detection, no extra I2C or touch reads. */
+-extern bool tab5_panel_is_st7123(void);
+ 
+ static inline unsigned lcd_pixel_offset(unsigned x, unsigned y,
+                                         unsigned stride)
+ {
+   if (!rotated) return y*stride+x;
+-  if (lcd_reverse_180) return (v.yres-1u-x)*stride+y;
+   return x*stride+(v.xres-1u-y);
+ }
+ 
+ static inline unsigned lcd_dirty_y(unsigned r, unsigned c)
+ {
+   if (!rotated) return (r+BAR)*CH;
+-  if (lcd_reverse_180) return v.yres-(c+1u)*CW;
+   return c*CW;
+ }
+ void bsd_keylag_input(unsigned char,unsigned,uint32_t);
+@@ -370,7 +365,7 @@
+ #ifdef SIMHP4_NUTTX_C6
+   if(panel_active&&!full) return;
+ #endif
+-  /* Upstream updatearea flushes whole physical scanlines; use x=0. */
++  /* Submit logical portrait scanlines; the board maps them to scanout. */
+   struct fb_area_s a={.x=0,.y=0,.w=v.xres,.h=v.yres};
+   if (!full) { a.y=lcd_dirty_y(r,c); a.h=rotated?CW:CH; }
+   keylag_flush(a.h);
+@@ -401,11 +396,8 @@
+      p.stride < v.xres*2u || (p.stride&1u) ||
+      p.fblen < (size_t)p.stride*v.yres) goto unavailable;
+   rotated=v.xres==720;
+-  /* Only the ST7121 portrait FB needs the opposite landscape transform. */
+-  lcd_reverse_180=rotated && !tab5_panel_is_st7123();
+-  ets_printf("R10_LCD_ORIENTATION_FIX1 panel=%s invert180=%u\n",
+-             tab5_panel_is_st7123()?"ST7123":"ST7121",
+-             (unsigned)lcd_reverse_180);
++  /* The board framebuffer owns panel-specific orientation. */
++  ets_printf("R11_LCD_LOGICAL_COORDINATES panel-independent\n");
+ #ifdef SIMHP4_NUTTX_C6
+   panel_active=false;
+   for(unsigned r=0;r<BAR;r++)for(unsigned c=0;c<COLS;c++)
