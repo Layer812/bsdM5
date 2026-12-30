@@ -18,3 +18,5 @@ M5Stack, Tab5, Espressif, ESP32, MicroVAX, VAX, BSD, UNIX and other names are us
 日本語：上記は原著作者と依存ソフトの出典です。ソース中の原著作者表記は消さず、各ソフトウェアの条件を維持します。BSDディスク、ROM及び外部パッケージの権利は別途確認が必要であり、このリポジトリでは配布・再許諾していません。商標は各権利者に帰属します。
 
 Project-original notices use Layer812 and contributors. The file-specific audit and unresolved historical origins are in [docs/COPYRIGHT_AUDIT.md](docs/COPYRIGHT_AUDIT.md). New original direct contributions to Apache NuttX are planned under Apache-2.0 with the upstream header; this does not change any existing third-party license.
+
+R10 FIX1: The new application bridge and packaging script are MIT-marked (Layer812 and contributors). LCD AUTO derives from the earlier Apache-2.0 NuttX board work maintained in pyxelM5; upstream NuttX attribution remains intact. The low-level board patches are not included in this public overlay. The compiled firmware is distinct from the separate guest disk; confirm the redistribution terms for any embedded ROM headers and other third-party data before publishing the full image.

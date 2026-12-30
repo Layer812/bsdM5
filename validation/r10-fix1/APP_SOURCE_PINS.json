@@ -1,0 +1,51 @@
+{
+  "public_base": "9273e77fd9d4d3aaf94b390d1772cb37139db966",
+  "profile": "R10 LCD AUTO FIX1",
+  "scope": "Application/SIMH source overlay only; public attribution and source-layout adaptations retained; no NuttX core/board/ROM data.",
+  "files": {
+    "nuttx_bsd_singleuser/nuttx_app/CMakeLists.txt": {
+      "public_preimage": "3931334bb56a4be97c04807222e8a8e9712bd423",
+      "public_overlay_postimage": "3697f7de4f426fce2b2ae1fe817f0a836c3bafa0"
+    },
+    "nuttx_bsd_singleuser/nuttx_app/simhbsd_main.c": {
+      "public_preimage": "35a0f1bb2801a7c1b3ed0eb97c817c9ea7f6fab7",
+      "public_overlay_postimage": "3db8813487cf5e2d40ebe3b63bd5bcbef4a9904c"
+    },
+    "nuttx_bsd_singleuser/src/bsd_a164_keyboard.c": {
+      "public_preimage": "2f348f514e52896f546b444e3e380ff7bdb69e33",
+      "public_overlay_postimage": "740fe3ca5bb6f8379966374ea2dfd565c44f4d5a"
+    },
+    "nuttx_bsd_singleuser/src/bsd_c6_ui.c": {
+      "public_preimage": "eb421903db9b2e182f93d10ebe6f77c2c9dbab60",
+      "public_overlay_postimage": "0b21d94aec326b936064dd7099b4ea717d1043e7"
+    },
+    "nuttx_bsd_singleuser/src/bsd_c6_wifi.c": {
+      "public_preimage": "98f1f74ee793def4e7bc4f01733bf6adfe5e8ad9",
+      "public_overlay_postimage": "6879c18f62a643eae46ae56867a560c509c4d1b8"
+    },
+    "nuttx_bsd_singleuser/src/bsd_hosted_bridge.c": {
+      "public_preimage": null,
+      "public_overlay_postimage": "146d436455413e93f836fe37712b7b7a6d9ac937"
+    },
+    "nuttx_bsd_singleuser/src/bsd_lcd_terminal.c": {
+      "public_preimage": "45ff87a42620e306395cea9869db049b999811de",
+      "public_overlay_postimage": "fdfe7dec44e92c347880bb533d1c4f88a742c9a7"
+    },
+    "nuttx_bsd_singleuser/src/bsd_rq0_nuttx.c": {
+      "public_preimage": "5aefec9396dd3d355c69a4c6e7a1667ffba733e9",
+      "public_overlay_postimage": "194f72b1794060fd03581b8bd1f17310d6accfa9"
+    },
+    "nuttx_bsd_singleuser/src/bsd_rq0_nuttx.h": {
+      "public_preimage": "3ccec758c87c208b0c88f3f20cd46fe4d5817af2",
+      "public_overlay_postimage": "15d95c27651dfa7771a918e7af94a32f5d9750c8"
+    },
+    "nuttx_bsd_singleuser/src/bsd_usb_keyboard.c": {
+      "public_preimage": "bcf78ac7a65d01d2a321837f87436a6ef307dc1a",
+      "public_overlay_postimage": "bf31a2868a64ab3832c7eecd39fb7efbb301c562"
+    },
+    "simh/native/sim_console_nuttx.c": {
+      "public_preimage": "bb71e1c12d6df9f819df38534e0a8f42feaecb04",
+      "public_overlay_postimage": "c3a7f8ac94a45e5a885d240ed8f2c1736a5813c7"
+    }
+  }
+}
