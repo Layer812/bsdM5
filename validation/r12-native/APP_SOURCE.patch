@@ -1,0 +1,771 @@
+--- a/nuttx_bsd_singleuser/nuttx_app/CMakeLists.txt
++++ b/nuttx_bsd_singleuser/nuttx_app/CMakeLists.txt
+@@ -56,7 +56,7 @@
+       message(FATAL_ERROR "C6 requires the separately released Tab5 NuttX platform and SIMH stage")
+     endif()
+     list(APPEND _simhbsd_sources "${_simhbsd_port_root}/bsd_c6_wifi.c"
+-      "${_simhbsd_port_root}/bsd_c6_ui.c")
++      "${_simhbsd_port_root}/bsd_c6_ui.c" "${_simhbsd_port_root}/bsd_hosted_bridge.c")
+     list(APPEND _simhbsd_tap_defs SIMHP4_NUTTX_C6=1)
+   endif()
+   # R26 opt-in USB experiment, actual pinned TinyUSB sources, not stub HID.
+--- a/nuttx_bsd_singleuser/nuttx_app/simhbsd_main.c
++++ b/nuttx_bsd_singleuser/nuttx_app/simhbsd_main.c
+@@ -9,6 +9,8 @@
+ #include <stdint.h>
+ #include <stdio.h>
+ #include <string.h>
++#include <sys/mount.h>
++extern int ets_printf(const char *fmt,...);
+ #include "vax_defs.h"
+ #include "sim_timer.h"
+ #include "bsd_guest_session.h"
+@@ -264,9 +266,18 @@
+   }
+   if (bsd_vax_guest_ram_unbind()) return 8;
+   if (vax_halted && !rc) {
+-    printf("R21_VAX_HALTED_HOST_RESOURCES_RELEASED\n");
+-    printf("Host stopped. Volatile disk changes discarded; verify guest sync before power off.\n");
+-    fflush(stdout);
++    /* RQ0 detach already fsynced and closed the image; no force unmount.
++     * A guest halt alone does not establish guest filesystem consistency. */
++    if (umount2("/mnt", 0) != 0) {
++      ets_printf("R9_RW_DIRECT_UNMOUNT_FAIL errno=%d; DO NOT REMOVE SD\n",errno);
++      return 10;
++    }
++    ets_printf("R9_RW_DIRECT_HOST_UNMOUNT_PASS; guest sync/halt required before power off\n");
++    bsd_lcd_terminal_init();
++    const char *message="BSD HALTED. HOST SD UNMOUNTED.\r\n"
++                        "If guest sync/halt completed normally, power off now.\r\n";
++    for(const char *p=message;*p;p++)bsd_lcd_terminal_putc((unsigned char)*p);
++    bsd_lcd_terminal_finish();
+   }
+   return rc ? 1 : 0;
+ }
+--- a/nuttx_bsd_singleuser/src/bsd_a164_keyboard.c
++++ b/nuttx_bsd_singleuser/src/bsd_a164_keyboard.c
+@@ -16,10 +16,15 @@
+ #include <string.h>
+ #include <time.h>
+ #include "bsd_a164_keyboard.h"
++#include "bsd_vax_monotonic.h"
+ #include "bsd_a164_ascii.h"
+ 
+ enum { QSIZE=128 };
+ static uint8_t queue[QSIZE];
++static uint32_t keylag_stamps[QSIZE];
++static uint32_t keylag_last;
++uint32_t bsd_a164_keylag_stamp(void);
++uint32_t bsd_a164_keylag_stamp(void){return keylag_last;}
+ static atomic_uint head,tail;
+ static atomic_int stop,armed;
+ static pthread_t thread;
+@@ -64,7 +69,8 @@
+ {
+   if(!atomic_load_explicit(&armed,memory_order_acquire)||n>room())return;
+   unsigned t=atomic_load_explicit(&tail,memory_order_relaxed);
+-  for(unsigned i=0;i<n;i++){queue[t]=bytes[i];t=(t+1)&(QSIZE-1);}
++  uint32_t stamp=(uint32_t)bsd_vax_monotonic_us();
++  for(unsigned i=0;i<n;i++){queue[t]=bytes[i];keylag_stamps[t]=stamp;t=(t+1)&(QSIZE-1);}
+   atomic_store_explicit(&tail,t,memory_order_release);
+ }
+ static void *worker(void *unused)
+@@ -113,6 +119,7 @@
+   unsigned t=atomic_load_explicit(&tail,memory_order_acquire);
+   if(h==t)return -1;
+   int c=queue[h];
++  keylag_last=keylag_stamps[h];
+   atomic_store_explicit(&head,(h+1)&(QSIZE-1),memory_order_release);
+   return c;
+ }
+--- a/nuttx_bsd_singleuser/src/bsd_c6_ui.c
++++ b/nuttx_bsd_singleuser/src/bsd_c6_ui.c
+@@ -47,6 +47,13 @@
+ static bool dirty;
+ static int touchfd=-1;
+ static uint64_t next_touch;
++static bool touch_active,touch_handled;
++static uint8_t touch_id;
++static uint64_t touch_last_up;
++static uint8_t touch_last_up_id;
++/* ST7123 reports at most ten points. Limit reads per guest poll. */
++enum { TOUCH_POINTS_MAX=10, TOUCH_READ_BUDGET=8, TOUCH_INTERVAL_MS=10,
++       TOUCH_BAR_HEIGHT=48, TOUCH_BAR_SLOP=12 };
+ static unsigned esc;
+ static char notice[81];
+ static char panel[28][81];
+@@ -115,7 +122,7 @@
+     else if(ip.phase==2)say("Wi-Fi joined, but DHCP did not assign an address.");
+     else if(ip.phase==3)say("DHCP reply received, but IPv4 setup failed.");
+     else say("Could not join Wi-Fi. Check network and password.");
+-  }else{memset(&ip,0,sizeof(ip));if(page!=CLOSED&&page!=MACRO)page=MENU;say("Wi-Fi disconnected.");}
++  }else{memset(&ip,0,sizeof(ip));if(page!=CLOSED&&page!=MACRO)page=MENU;say("Wi-Fi disconnected. Reboot before reconnecting.");}
+   fflush(stdout);dirty=true;
+ }
+ static void show(void){
+@@ -141,7 +148,7 @@
+       for(;n<sizeof(name)-1&&ap->ssid[n];n++){unsigned char c=(unsigned char)ap->ssid[n];name[n]=(c>=32&&c<=126)?(char)c:'?';}name[n]=0;
+       L(5+2*i,"%u  %-34s %4d dBm  CH %2u  %s",i+1,n?name:"(hidden: enter SSID)",ap->rssi,ap->channel,ap->authmode?"secure":"open");}}
+     else if(page==SSID){char v[33]={0};memcpy(v,ssid,sn);L(6,"Network name / physical keyboard");L(8,"SSID: %s_",v);L(10,"Enter to continue. Ctrl+C cancels.");}
+-    else if(page==PASSWORD){char masked[64];memset(masked,'*',pn);masked[pn]=0;L(6,"Wi-Fi password / physical keyboard");L(8,"%s_",masked);L(10,"Enter to connect (empty for open AP). Ctrl+C cancels.");wipe(masked,sizeof(masked));}
++    else if(page==PASSWORD){char masked[64];memset(masked,'*',pn);masked[pn]=0;L(6,"Wi-Fi password / physical keyboard");L(8,"%s_",masked);L(10,"Enter WPA2 password (8-63). Ctrl+C cancels.");wipe(masked,sizeof(masked));}
+     else L(5,"Press S to find Wi-Fi networks. M enters an SSID manually.");
+     if(busy!=NONE)L(23,"%s... BSD continues running.",busy==SCAN?"Scanning":busy==CONNECT?"Connecting / DHCP":"Disconnecting");
+   }
+@@ -157,7 +164,7 @@
+   if(i>=aps.returned||i>=TAB5_SCAN_MAX_AP)return;
+   clear_credentials();const struct tab5_scan_ap *a=&aps.ap[i];
+   if(a->ssid_len==0||a->ssid_len>32){page=SSID;say("Hidden network: enter SSID manually.");return;}
+-  sn=a->ssid_len;memcpy(ssid,a->raw_ssid,sn);page=PASSWORD;say("Enter password, or leave empty for an open network.");
++  sn=a->ssid_len;memcpy(ssid,a->raw_ssid,sn);page=PASSWORD;say("Enter WPA2 password (8-63). Reboot after disconnect.");
+ }
+ static void start_macro(void){
+   if(!tap_ok){say("BSD TAP unavailable. Macro not sent.");return;}
+@@ -320,25 +327,49 @@
+  * keyboard-mounted orientation: invert both logical axes vs R37. */
+ static void touch_xy(unsigned nx,unsigned ny,unsigned *x,unsigned *y){*x=1279u-ny;*y=nx;}
+ static void tap(unsigned x,unsigned y){
+-  if(macro_running){if(x>=960&&x<1120&&y<48)macro_cancel=true;return;}
+-  if(y<48){if(x>=1120)open_page(MENU);else if(x>=960)open_page(MACRO);return;}
+-  if(page==CLOSED)return;
+-  const unsigned row=(y-48)/24;
++  if(macro_running){if(x>=960&&x<1120&&y<TOUCH_BAR_HEIGHT+TOUCH_BAR_SLOP)macro_cancel=true;return;}
++  if(y<TOUCH_BAR_HEIGHT+TOUCH_BAR_SLOP&&x>=960){if(x>=1120)open_page(MENU);else if(x>=960)open_page(MACRO);return;}
++  if(page==CLOSED||y<TOUCH_BAR_HEIGHT)return;
++  const unsigned row=(y-TOUCH_BAR_HEIGHT)/24;
+   if(page==MACRO){if(row==11){if(x<272)action('\r');else if(x>=272&&x<600)action('q');}return;}
+   if(page==SSID||page==PASSWORD)return;
+   if(row==3){if(x<288)action('s');else if(x<688)action('m');else action('q');return;}
+   if(ip.ready&&row==8){action('d');return;}
+   if(page==AP_LIST&&row>=5&&row<5+2*aps.returned&&busy==NONE)select_ap((row-5)/2);
+ }
++/* Only the console owner may dispatch a touch. A MOVE or UP can be the
++ * first retained sample after an overrun; UP carries the last ST7123
++ * position. Never repeat a tap while the same contact is held. */
++static void touch_point(const struct touch_point_s *p,bool single){
++  bool up=(p->flags&TOUCH_UP)!=0;
++  bool down=(p->flags&TOUCH_DOWN)!=0;
++  if(!up&&!down&&!(p->flags&TOUCH_MOVE))return;
++  if(touch_active&&p->id!=touch_id)return;
++  if(down){
++    /* The driver emits DOWN only for a newly established contact.
++     * Recover even if the preceding release was dropped. */
++    touch_active=true;touch_id=p->id;touch_handled=false;
++  }else if(!touch_active){
++    if(!single)return;
++    if(up&&p->timestamp&&p->timestamp==touch_last_up&&p->id==touch_last_up_id)return;
++    touch_active=true;touch_id=p->id;touch_handled=false;
++  }
++  if(!single)touch_handled=true;
++  if(!touch_handled&&(p->flags&TOUCH_POS_VALID)&&p->x>=0&&p->x<720&&p->y>=0&&p->y<1280){
++    unsigned x,y;touch_xy((unsigned)p->x,(unsigned)p->y,&x,&y);
++    touch_handled=true;tap(x,y);
++  }
++  if(up){touch_active=false;touch_last_up=p->timestamp;touch_last_up_id=p->id;}
++}
+ static void touch_poll(void){
+-  uint64_t t=now_ms();if(t<next_touch||touchfd<0)return;next_touch=t+30;
+-  uint8_t buf[offsetof(struct touch_sample_s,point)+5*sizeof(struct touch_point_s)];
+-  for(unsigned j=0;j<4;j++){
+-    ssize_t n=read(touchfd,buf,sizeof(buf));if(n<0){if(errno!=EAGAIN&&errno!=EWOULDBLOCK&&errno!=EINTR){close(touchfd);touchfd=-1;}return;}
++  uint64_t t=now_ms();if(t<next_touch||touchfd<0)return;next_touch=t+TOUCH_INTERVAL_MS;
++  uint8_t buf[offsetof(struct touch_sample_s,point)+TOUCH_POINTS_MAX*sizeof(struct touch_point_s)];
++  for(unsigned j=0;j<TOUCH_READ_BUDGET;j++){
++    ssize_t n=read(touchfd,buf,sizeof(buf));if(n<0){if(errno!=EAGAIN&&errno!=EWOULDBLOCK&&errno!=EINTR){close(touchfd);touchfd=-1;touch_active=false;}return;}
+     size_t base=offsetof(struct touch_sample_s,point);if(n<=0||(size_t)n<base)return;
+-    int count;memcpy(&count,buf,sizeof(count));if(count<1||count>5||(size_t)count>((size_t)n-base)/sizeof(struct touch_point_s))continue;
++    int count;memcpy(&count,buf,sizeof(count));if(count<1||count>TOUCH_POINTS_MAX||(size_t)count>((size_t)n-base)/sizeof(struct touch_point_s))continue;
+     for(int i=0;i<count;i++){struct touch_point_s p;memcpy(&p,buf+base+(size_t)i*sizeof(p),sizeof(p));
+-      if((p.flags&TOUCH_DOWN)&&(p.flags&TOUCH_POS_VALID)&&p.x>=0&&p.x<720&&p.y>=0&&p.y<1280){unsigned x,y;touch_xy((unsigned)p.x,(unsigned)p.y,&x,&y);tap(x,y);break;}}
++      touch_point(&p,count==1);}
+   }
+ }
+ void bsd_c6_ui_start(bool tap_ready){
+@@ -351,9 +382,9 @@
+ #endif
+   int rc=pthread_attr_setstacksize(&attr,stack);if(!rc)rc=pthread_create(&thread,&attr,worker,NULL);pthread_attr_destroy(&attr);
+   if(rc){printf("SIMHBSD_WIFI_WORKER_UNAVAILABLE rc=%d\n",rc);return;}
+-  started=true;touchfd=open("/dev/input0",O_RDONLY|O_NONBLOCK);next_touch=0;
++  started=true;touchfd=open("/dev/input0",O_RDONLY|O_NONBLOCK);next_touch=0;touch_active=touch_handled=false;touch_last_up=0;touch_last_up_id=0;
+   if(touchfd<0)puts("SIMHBSD_WIFI_TOUCH_UNAVAILABLE (NSH --wifi remains available)");
+-  else puts("SIMHBSD_R42_SHARED_TOUCH keyboard orientation native=720 x 1280");
++  else puts("SIMHBSD_R42_FIX2_TOUCH keyboard orientation native=720 x 1280");
+   say("Wi-Fi starts only on user request.");show();
+ }
+ void bsd_c6_ui_stop(void){
+--- a/nuttx_bsd_singleuser/src/bsd_c6_wifi.c
++++ b/nuttx_bsd_singleuser/src/bsd_c6_wifi.c
+@@ -112,7 +112,6 @@
+     (void)pxnet_nat_set(false);
+     sta_default_remove();
+     const struct in_addr zero={0};
+-    (void)netlib_ifdown(wifi_if);
+     (void)netlib_set_ipv4addr(wifi_if,&zero);
+     (void)netlib_set_ipv4netmask(wifi_if,&zero);
+     (void)netlib_set_dripv4addr(wifi_if,&zero);
+@@ -134,7 +133,7 @@
+   int rc=-EINVAL;
+   if(!info) return -EINVAL;
+   memset(info,0,sizeof(*info));
+-  if(!ssid||!sn||sn>32||pn>63||(pn&&(!pass||pn<8))) return -EINVAL;
++  if(!ssid||!sn||sn>32||pn>63||!pass||pn<8) return -EINVAL;
+   info->phase=1;
+   rc=pxnet_associate(ssid,(size_t)sn,pass,(size_t)pn,mac,
+                      wifi_if,sizeof(wifi_if));
+@@ -196,7 +195,7 @@
+   output("\nWi-Fi setup: physical A164/USB keyboard only. Ctrl+C skips.\nSSID: ");
+   int sn=line(ssid,sizeof(ssid),false);
+   if(sn<=0) {rc=sn<0?sn:-EINVAL;goto done;}
+-  output("Password (empty for open network): ");
++  output("WPA2 password (8-63 characters): ");
+   int pn=line(pass,sizeof(pass),true);
+   if(pn<0||(pn>0&&pn<8)) {rc=pn<0?pn:-EINVAL;goto done;}
+   output("Connecting to Wi-Fi...\n");
+--- /dev/null
++++ b/nuttx_bsd_singleuser/src/bsd_hosted_bridge.c
+@@ -0,0 +1,212 @@
++/* SPDX-License-Identifier: MIT
++ * Copyright (c) 2026 Layer812 and contributors
++ * R10 application adapter. The PR08 NuttX ESP-Hosted driver owns SDIO,
++ * transport, wireless state and packets. This file owns no SD registers.
++ */
++#include <nuttx/config.h>
++#include <nuttx/net/net.h>
++#include <nuttx/net/netdev.h>
++#include <nuttx/wireless/wireless.h>
++#include <net/if.h>
++#include <netutils/netlib.h>
++#include <wireless/wapi.h>
++#include <errno.h>
++#include <stdbool.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++#include <sys/ioctl.h>
++#include <unistd.h>
++#include <stdatomic.h>
++#include "pxnet_netdev.h"
++#include "pxc6_board_api.h"
++
++#define STA "wlan0"
++extern int tab5_hosted_initialize(void);
++extern int r7_mount_rc;
++extern int nat_enable(struct net_driver_s *dev);
++extern int nat_disable(struct net_driver_s *dev);
++static _Atomic(struct net_driver_s *) wifi;
++static bool attempted, stopped;
++static int boot_result = -ENODEV;
++
++static void wipe(void *p, size_t n)
++{
++  volatile unsigned char *q = p;
++  while (n--) *q++ = 0;
++}
++
++/* Only the existing UI worker calls these operations. UI link reads do
++ * not issue SDIO commands. Board driver is not dynamically unregistered. */
++static int ensure_sta(void)
++{
++  if (stopped) return -ESHUTDOWN;
++  if (!attempted)
++    {
++      attempted = true;
++      if (r7_mount_rc != 0) return boot_result;
++      boot_result = tab5_hosted_initialize();
++      if (boot_result < 0) return boot_result;
++      struct net_driver_s *dev = netdev_findbyname(STA);
++      if (!dev)
++        {
++          boot_result = -ENODEV;
++          return boot_result;
++        }
++      atomic_store(&wifi, dev);
++    }
++  if (boot_result < 0) return boot_result;
++  return netlib_ifup(STA) < 0 ? -ENETDOWN : 0;
++}
++
++bool pxnet_link(void)
++{
++  struct net_driver_s *dev = atomic_load(&wifi);
++  return dev && IFF_IS_RUNNING(__atomic_load_n(&dev->d_flags, __ATOMIC_RELAXED));
++}
++int pxnet_carrier_enable(void) { return pxnet_link() ? 0 : -ENETDOWN; }
++
++int pxnet_nat_set(bool enabled)
++{
++  struct net_driver_s *dev = atomic_load(&wifi);
++  if (!dev) return enabled ? -ENODEV : 0;
++  if (enabled && !pxnet_link()) return -ENETDOWN;
++  int rc = enabled ? nat_enable(dev) : nat_disable(dev);
++  return (enabled && rc == -EEXIST) ||
++         (!enabled && rc == -ENODEV) ? 0 : rc;
++}
++
++int pxnet_scan(struct tab5_scan_list *out)
++{
++  if (!out) return -EINVAL;
++  memset(out, 0, sizeof(*out));
++  int rc = ensure_sta();
++  if (rc < 0) return rc;
++  int fd = wapi_make_socket();
++  if (fd < 0) return -EIO;
++  struct wapi_list_s aps = {0};
++  rc = wapi_scan_init(fd, STA, NULL);
++  if (rc >= 0)
++    {
++      for (unsigned tries = 0; tries < 150; ++tries)
++        {
++          rc = wapi_scan_stat(fd, STA);
++          if (rc <= 0) break;
++          usleep(100000);
++        }
++      if (rc > 0) rc = -ETIMEDOUT;
++    }
++  if (rc == 0) rc = wapi_scan_coll(fd, STA, &aps);
++  if (rc == 0)
++    {
++      for (struct wapi_scan_info_s *p = aps.head.scan; p; p = p->next)
++        {
++          if (!p->has_essid) continue;
++          size_t n = strnlen(p->essid, sizeof(p->essid));
++          if (!n || n > 32) continue;
++          ++out->total;
++          if (out->returned == TAB5_SCAN_MAX_AP) continue;
++          struct tab5_scan_ap *a = &out->ap[out->returned++];
++          a->ssid_len = n;
++          memcpy(a->raw_ssid, p->essid, n);
++          for (size_t i = 0; i < n; i++)
++            {
++              unsigned char c = (unsigned char)p->essid[i];
++              a->ssid[i] = c < 32 || c == 127 ? '?' : c;
++            }
++          a->ssid[n] = 0;
++          a->rssi = p->has_rssi ? p->rssi : 0;
++          /* WEXT reports encryption on/off, not an exact auth suite. */
++          a->authmode = p->has_encode && (p->encode & IW_ENCODE_DISABLED) ? 0 : 3;
++          a->channel = 0;
++        }
++    }
++  wapi_scan_coll_free(&aps);
++  close(fd);
++  return rc;
++}
++
++/* Avoid wpa_driver_wext_associate(), which logs the passphrase on some
++ * builds. The raw encoding and ESSID ioctls carry explicit byte lengths. */
++static int key_set(int fd, const uint8_t *pw, size_t n)
++{
++  union { struct iw_encode_ext align; uint8_t bytes[sizeof(struct iw_encode_ext)+63]; } b;
++  memset(&b, 0, sizeof(b));
++  struct iw_encode_ext *ext = (struct iw_encode_ext *)b.bytes;
++  ext->alg = n ? IW_ENCODE_ALG_CCMP : IW_ENCODE_ALG_NONE;
++  ext->key_len = n;
++  if (n) memcpy(ext->key, pw, n);
++  struct iwreq req = {0};
++  strlcpy(req.ifr_name, STA, IFNAMSIZ);
++  req.u.encoding.pointer = ext;
++  req.u.encoding.length = sizeof(*ext) + n;
++  req.u.encoding.flags = n ? 0 : IW_ENCODE_DISABLED;
++  int rc = ioctl(fd, SIOCSIWENCODEEXT, (unsigned long)(uintptr_t)&req);
++  if (rc < 0) rc = -errno;
++  wipe(&b, sizeof(b));
++  return rc;
++}
++
++int pxnet_associate(const uint8_t *ssid, size_t sn, const uint8_t *pw,
++                    size_t pn, uint8_t mac[6], char *ifname, size_t cap)
++{
++  if (!ssid || !pw || !mac || !ifname || cap < sizeof(STA) ||
++      !sn || sn > 32 || pn < 8 || pn > 63 ||
++      memchr(ssid, 0, sn)) return -EINVAL;
++  int rc = ensure_sta();
++  if (rc < 0) return rc;
++  int fd = wapi_make_socket();
++  if (fd < 0) return -EIO;
++  rc = wapi_set_mode(fd, STA, WAPI_MODE_MANAGED);
++  if (rc == 0) rc = wpa_driver_wext_set_auth_param(fd, STA,
++                          IW_AUTH_WPA_VERSION, IW_AUTH_WPA_VERSION_WPA2);
++  if (rc == 0) rc = wpa_driver_wext_set_auth_param(fd, STA,
++                          IW_AUTH_CIPHER_PAIRWISE, IW_AUTH_CIPHER_CCMP);
++  if (rc == 0) rc = key_set(fd, pw, pn);
++  if (rc == 0)
++    {
++      struct iwreq req = {0};
++      uint8_t name[33] = {0};
++      memcpy(name, ssid, sn);
++      strlcpy(req.ifr_name, STA, IFNAMSIZ);
++      req.u.essid.pointer = name;
++      req.u.essid.length = sn;
++      req.u.essid.flags = IW_ESSID_ON;
++      rc = ioctl(fd, SIOCSIWESSID, (unsigned long)(uintptr_t)&req);
++      if (rc < 0) rc = -errno;
++      wipe(name, sizeof(name));
++    }
++  if (rc == 0)
++    {
++      for (unsigned i = 0; i < 100 && !pxnet_link(); i++) usleep(100000);
++      if (!pxnet_link()) rc = -ENETDOWN;
++    }
++  if (rc == 0)
++    {
++      rc = netlib_getmacaddr(STA, mac);
++      if (rc == 0) memcpy(ifname, STA, sizeof(STA));
++    }
++  if (rc < 0) (void)key_set(fd, NULL, 0);
++  close(fd);
++  return rc;
++}
++
++int pxnet_disassociate(void)
++{
++  if (!atomic_load(&wifi) || stopped) return 0;
++  stopped = true;
++  int rc = netlib_ifdown(STA);
++  int fd = wapi_make_socket();
++  if (fd >= 0)
++    {
++      int keyrc = key_set(fd, NULL, 0);
++      if (rc >= 0 && keyrc < 0) rc = keyrc;
++      close(fd);
++    }
++  else if (rc >= 0) rc = -EIO;
++  return rc;
++}
++
++/* Never reset the shared SD controller on Wi-Fi disconnect. Standard
++ * lower half has already stopped the interface; reboot to reconnect. */
++int tab5_c6_radio_quiet(void) { return pxnet_disassociate(); }
+--- a/nuttx_bsd_singleuser/src/bsd_lcd_terminal.c
++++ b/nuttx_bsd_singleuser/src/bsd_lcd_terminal.c
+@@ -13,6 +13,7 @@
+ #include <stdio.h>
+ #include <string.h>
+ #include "bsd_lcd_terminal.h"
++#include "bsd_vax_monotonic.h"
+ #include "bsd_lcd_font8x8.h"
+ 
+ #ifdef SIMHP4_NUTTX_C6
+@@ -228,6 +229,68 @@
+ static struct fb_videoinfo_s v;
+ static struct fb_planeinfo_s p;
+ static unsigned rotated;
++void bsd_keylag_input(unsigned char,unsigned,uint32_t);
++void bsd_keylag_output_begin(unsigned char);
++void bsd_keylag_output_end(void);
++
++/* R9 diagnostic only. Single VAX/LCD owner. No key contents in log.
++ * Sample isolated printable key / first matching output only.
++ * uint32 microseconds use unsigned subtraction, reject >2 s.
++ */
++extern int ets_printf(const char *fmt,...);
++static struct {
++  uint32_t stamp, consumed, output;
++  unsigned char expected;
++  unsigned source, pending, active, calls;
++  unsigned long bytes;
++} kl;
++struct kl_agg {
++  unsigned n; unsigned long qsum, gsum, dsum, total, updates, bytes;
++  unsigned long qmax,gmax,dmax,tmax;
++};
++static struct kl_agg kl_stats[2];
++static unsigned kl_dropped;
++static uint32_t kl_now(void){return (uint32_t)bsd_vax_monotonic_us();}
++static unsigned long kl_max(unsigned long a,unsigned long b){return a>b?a:b;}
++void bsd_keylag_input(unsigned char ch,unsigned source,uint32_t stamp){
++  uint32_t now=kl_now();
++  if(kl.pending){kl_dropped++;kl.pending=2;return;}
++  if(ch<32||ch>126||source>1||!stamp||!now||(uint32_t)(now-stamp)>2000000u)return;
++  kl.expected=ch;kl.source=source;kl.stamp=stamp;kl.consumed=now;kl.pending=1;
++}
++void bsd_keylag_output_begin(unsigned char ch){
++  kl.active=0;
++  if(!kl.pending)return;
++  unsigned pending=kl.pending;kl.pending=0;
++  if(pending!=1||ch!=kl.expected||fd<0||state!=0
++#ifdef SIMHP4_NUTTX_C6
++     ||panel_active
++#endif
++     ){kl_dropped++;return;}
++  uint32_t now=kl_now();
++  if(!now||(uint32_t)(now-kl.stamp)>2000000u){kl_dropped++;return;}
++  kl.output=now;kl.active=1;kl.calls=0;kl.bytes=0;
++}
++static void keylag_flush(unsigned rows){
++  if(kl.active){kl.calls++;kl.bytes+=(unsigned long)rows*p.stride;}
++}
++void bsd_keylag_output_end(void){
++  if(!kl.active)return;
++  kl.active=0;
++  uint32_t end=kl_now();
++  if(!end||fd<0||!kl.calls||(uint32_t)(end-kl.stamp)>2000000u){kl_dropped++;return;}
++  unsigned long q=(uint32_t)(kl.consumed-kl.stamp),g=(uint32_t)(kl.output-kl.consumed);
++  unsigned long d=(uint32_t)(end-kl.output),t=(uint32_t)(end-kl.stamp);
++  struct kl_agg *a=&kl_stats[kl.source];
++  a->n++;a->qsum+=q;a->gsum+=g;a->dsum+=d;a->total+=t;a->updates+=kl.calls;a->bytes+=kl.bytes;
++  a->qmax=kl_max(a->qmax,q);a->gmax=kl_max(a->gmax,g);a->dmax=kl_max(a->dmax,d);a->tmax=kl_max(a->tmax,t);
++  if(a->n==4){
++    ets_printf("R9_KEYLAG source=%s n=4 queue_us=%lu/%lu guest_us=%lu/%lu fb_us=%lu/%lu total_us=%lu/%lu updates=%lu sync_span_bytes=%lu dropped=%u (avg/max; enqueue-to-FBIO return)\n",
++      kl.source?"USB":"A164",a->qsum/4,a->qmax,a->gsum/4,a->gmax,a->dsum/4,a->dmax,a->total/4,a->tmax,a->updates,a->bytes,kl_dropped);
++    memset(a,0,sizeof(*a));kl_dropped=0;
++  }
++}
++
+ 
+ static void draw_attributed_cell(unsigned r,unsigned c,unsigned char ch,
+                                uint16_t fg,uint16_t bg,unsigned at)
+@@ -240,7 +303,7 @@
+     unsigned bits= (dy>=4 && dy<20) ? glyph[(dy-4)/2] : 0;
+     for (unsigned dx=0; dx<CW; ++dx) {
+       unsigned x=c*CW+dx;
+-      unsigned pos=rotated ? x*stride+(719-y) : y*stride+x;
++      unsigned pos=rotated ? (v.yres-1u-x)*stride+y : y*stride+x;
+       bool on=(bits & (1u<<(dx/2)))!=0;
+       if(at&VTBOLD)on|=dx>=2&&(bits&(1u<<((dx-2)/2)));
+       if(at&VTDEC){
+@@ -291,7 +354,8 @@
+ #endif
+   /* Upstream updatearea flushes whole physical scanlines; use x=0. */
+   struct fb_area_s a={.x=0,.y=0,.w=v.xres,.h=v.yres};
+-  if (!full) { a.y=rotated?c*CW:(r+BAR)*CH; a.h=rotated?CW:CH; }
++  if (!full) { a.y=rotated?v.yres-(c+1u)*CW:(r+BAR)*CH; a.h=rotated?CW:CH; }
++  keylag_flush(a.h);
+   if (ioctl(fd,FBIO_UPDATE,(unsigned long)(uintptr_t)&a)<0) {
+     close(fd);fd=-1;
+     fprintf(stderr,"R22_LCD_UPDATE_FAILED_USB_CONTINUES\n");
+@@ -319,6 +383,7 @@
+      p.stride < v.xres*2u || (p.stride&1u) ||
+      p.fblen < (size_t)p.stride*v.yres) goto unavailable;
+   rotated=v.xres==720;
++  ets_printf("R12_LCD_NATIVE_MADCTL00 panel-independent\n");
+ #ifdef SIMHP4_NUTTX_C6
+   panel_active=false;
+   for(unsigned r=0;r<BAR;r++)for(unsigned c=0;c<COLS;c++)
+@@ -326,6 +391,7 @@
+ #endif
+   vt_reset();
+   redraw();
++  if(fd>=0) ets_printf("R9_KEYLAG_READY ROM_LOG\n");
+   if(fd>=0) printf("R22_LCD_TERMINAL_READY %ux%u logical=1280x720 cells=80x30\n",
+                   (unsigned)v.xres,(unsigned)v.yres);
+   fflush(stdout);return;
+--- a/nuttx_bsd_singleuser/src/bsd_rq0_nuttx.c
++++ b/nuttx_bsd_singleuser/src/bsd_rq0_nuttx.c
+@@ -1,6 +1,6 @@
+ /* SPDX-License-Identifier: MIT
+  * Copyright (c) 2026 Layer812 and contributors
+- * File-backed RQ0 adapter: base opened O_RDONLY, guest writes only to RAM.
++ * File-backed RQ0 direct RW: QUASDISK.DSK modified in place; fsync before success.
+  * RQ0 completion callbacks are invoked synchronously on the SIMH Core0
+  * thread, exactly like sim_disk_*sect_a without SIM_ASYNCH_IO enabled.
+  * NEVER call these functions from an SDHOST interrupt or Core1 worker.
+@@ -23,6 +23,8 @@
+ static uint32_t s_buckets;
+ static uint32_t s_limit;
+ static int s_fd = -1;
++static int s_rw_fault,s_rw_announced;
++extern int ets_printf(const char *fmt,...);
+ static int s_configured;
+ static UNIT *s_attached;
+ 
+@@ -53,6 +55,47 @@
+     return 0;
+ }
+ 
++
++/* Explicit direct disk mode, synchronous MSCP completion after successful file fsync.
++ * Any partial write/flush failure quarantines this session, no replay. */
++static int write_test_copy(uint32_t lba, uint32_t count,
++                           const uint8_t *input)
++{
++    if (s_fd < 0 || s_rw_fault || !input || !count ||
++        lba >= BSD_RQ0_IMAGE_SECTORS ||
++        count > BSD_RQ0_IMAGE_SECTORS - lba)
++        return -EINVAL;
++    const uint64_t start = (uint64_t)lba * BSD_RAMCOW_SECTOR_SIZE;
++    size_t remaining = (size_t)count * BSD_RAMCOW_SECTOR_SIZE;
++    size_t copied = 0;
++    while (remaining) {
++        size_t n = remaining > 8192u ? 8192u : remaining;
++        ssize_t got = pwrite(s_fd, input + copied, n, (off_t)(start + copied));
++        if (got < 0 && errno == EINTR) continue;
++        if (got <= 0 || (size_t)got > n) {
++            s_rw_fault = 1;
++            ets_printf("R9_RW_DIRECT_WRITE_FAIL lba=%lu count=%lu done_bytes=%lu\n",
++                       (unsigned long)lba,(unsigned long)count,(unsigned long)copied);
++            return -EIO;
++        }
++        copied += (size_t)got;
++        remaining -= (size_t)got;
++    }
++    int rc;
++    do { rc=fsync(s_fd); } while (rc<0 && errno==EINTR);
++    if (rc<0) {
++        s_rw_fault=1;
++        ets_printf("R9_RW_DIRECT_SYNC_FAIL lba=%lu count=%lu\n",
++                   (unsigned long)lba,(unsigned long)count);
++        return -EIO;
++    }
++    if (!s_rw_announced) {
++        s_rw_announced=1;
++        ets_printf("R9_RW_DIRECT_FIRST_WRITE_SYNC_PASS sectors=%lu\n",(unsigned long)count);
++    }
++    return 0;
++}
++
+ int bsd_rq0_configure(bsd_ramcow_index *index, uint32_t buckets,
+                       uint8_t *dirty_data, uint32_t max_dirty)
+ {
+@@ -86,13 +129,13 @@
+ t_stat bsd_rq0_attach(UNIT *unit, const char *path)
+ {
+     if (unit != &rq_unit[0]) return SCPE_ARG;
+-    if (!s_configured || !path || strcmp(path, BSD_RQ0_IMAGE_PATH))
++    if (!s_configured || !path || strcmp(path, BSD_RQ0_IMAGE_PATH) || strcmp(path, "/mnt/QUASDISK.DSK"))
+         return SCPE_ARG;
+     if (s_attached || s_fd >= 0 || (unit->flags & UNIT_ATT))
+         return SCPE_ALATT;
+     if (unit->filename || unit->fileref || unit->up8)
+         return SCPE_IERR;
+-    const int fd = open(path, O_RDONLY | O_CLOEXEC);
++    const int fd = open(path, O_RDWR | O_CLOEXEC);
+     if (fd < 0) return SCPE_OPENERR;
+     struct stat st;
+     if (fstat(fd, &st) != 0 || !S_ISREG(st.st_mode) ||
+@@ -103,10 +146,12 @@
+     char *name = malloc(strlen(path) + 1u);
+     if (!name) { close(fd); return SCPE_MEM; }
+     strcpy(name, path);
+-    /* Never obtain a writable host descriptor, not even during detach.
++    /* The only writable descriptor is the explicitly selected QUASDISK.DSK.
+      * This UNIT has no sim_disk context; all RQ0 disk methods MUST be
+      * routed to bsd_rq0_* by the strictly pinned RQ source patcher. */
+     s_fd = fd;
++    s_rw_fault=s_rw_announced=0;
++    ets_printf("R9_RW_DIRECT_DISK_ATTACHED QUASDISK.DSK (direct disk)\n");
+     s_attached = unit;
+     unit->filename = name;
+     unit->fileref = NULL;
+@@ -119,7 +164,8 @@
+ {
+     if (unit != &rq_unit[0]) return SCPE_ARG;
+     if (unit != s_attached) return SCPE_UNATT;
+-    close(s_fd);
++    if (fsync(s_fd)<0) { s_rw_fault=1; return SCPE_IOERR; }
++    if (close(s_fd)<0) { s_rw_fault=1; return SCPE_IOERR; }
+     s_fd = -1;
+     s_attached = NULL;
+     unit->flags &= ~(uint32_t)(UNIT_ATT | UNIT_RO);
+@@ -142,7 +188,7 @@
+ t_stat bsd_rq0_perror(UNIT *unit, const char *message)
+ {
+     if (unit == &rq_unit[0]) {
+-        sim_printf("RQ0 RAM-COW error: %s (pristine disk is read-only)\n",
++        sim_printf("RQ0 RW DIRECT error: %s\n",
+                    message ? message : "I/O failed");
+         return SCPE_OK;
+     }
+@@ -175,11 +221,11 @@
+ {
+     if (done) *done = 0;
+     int rc = -ENODEV;
+-    if (unit == s_attached && s_fd >= 0 && data && count &&
++    if (unit == s_attached && s_fd >= 0 && !s_rw_fault && data && count &&
+         lba < BSD_RQ0_IMAGE_SECTORS &&
+         count <= BSD_RQ0_IMAGE_SECTORS - lba)
+-        rc = is_write ? bsd_ramcow_write(&s_cow, lba, count, data)
+-                      : bsd_ramcow_read(&s_cow, lba, count, data);
++        rc = is_write ? write_test_copy(lba, count, data)
++                      : read_pristine(NULL, lba, count, data);
+     const t_stat status = rc == 0 ? SCPE_OK : SCPE_IOERR;
+     if (rc == 0 && done) *done = count;
+     /* RQ does not inspect the immediate return; it consumes io_status via
+--- a/nuttx_bsd_singleuser/src/bsd_rq0_nuttx.h
++++ b/nuttx_bsd_singleuser/src/bsd_rq0_nuttx.h
+@@ -9,9 +9,10 @@
+ #include "sim_disk.h"
+ #include "bsd_ramcow.h"
+ 
+-#ifndef BSD_RQ0_IMAGE_PATH
++#ifdef BSD_RQ0_IMAGE_PATH
++#undef BSD_RQ0_IMAGE_PATH
++#endif
+ #define BSD_RQ0_IMAGE_PATH "/mnt/QUASDISK.DSK"
+-#endif
+ #define BSD_RQ0_IMAGE_BYTES UINT64_C(622932480)
+ #define BSD_RQ0_IMAGE_SECTORS UINT32_C(1216665)
+ 
+--- a/nuttx_bsd_singleuser/src/bsd_usb_keyboard.c
++++ b/nuttx_bsd_singleuser/src/bsd_usb_keyboard.c
+@@ -24,6 +24,10 @@
+ extern bool bsd_usbhs_faulted(void);
+ enum {QSIZE=256};
+ static uint8_t queue[QSIZE];
++static uint32_t keylag_stamps[QSIZE];
++static uint32_t keylag_last;
++uint32_t bsd_usb_keylag_stamp(void);
++uint32_t bsd_usb_keylag_stamp(void){return keylag_last;}
+ static atomic_uint head,tail;
+ static atomic_int stop,armed;
+ static pthread_t thread;
+@@ -51,7 +55,8 @@
+ {
+  if(!atomic_load_explicit(&armed,memory_order_acquire)||n>room())return;
+  unsigned t=atomic_load_explicit(&tail,memory_order_relaxed);
+- for(unsigned i=0;i<n;i++){queue[t]=bytes[i];t=(t+1)&(QSIZE-1);}
++ uint32_t stamp=(uint32_t)bsd_vax_monotonic_us();
++  for(unsigned i=0;i<n;i++){queue[t]=bytes[i];keylag_stamps[t]=stamp;t=(t+1)&(QSIZE-1);}
+  atomic_store_explicit(&tail,t,memory_order_release);
+ }
+ /* PI4IOE5V6408 high address 0x44, P3 USB_5V_EN only.
+@@ -167,6 +172,7 @@
+  unsigned t=atomic_load_explicit(&tail,memory_order_acquire);
+  if(h==t)return -1;
+  int c=queue[h];
++  keylag_last=keylag_stamps[h];
+  atomic_store_explicit(&head,(h+1)&(QSIZE-1),memory_order_release);
+  return c;
+ }
+--- a/simh/native/sim_console_nuttx.c
++++ b/simh/native/sim_console_nuttx.c
+@@ -2910,6 +2910,15 @@
+ #endif
+ #endif
+ 
++#if defined(CONFIG_SIMHP4_NUTTX_VAX)
++extern void bsd_keylag_input(unsigned char,unsigned,uint32_t);
++extern void bsd_keylag_output_begin(unsigned char);
++extern void bsd_keylag_output_end(void);
++extern uint32_t bsd_a164_keylag_stamp(void);
++#if defined(SIMHP4_USB_HOST)
++extern uint32_t bsd_usb_keylag_stamp(void);
++#endif
++#endif
+ t_stat sim_poll_kbd (void)
+ {
+ t_stat c;
+@@ -2940,11 +2949,11 @@
+     /* Physical keyboard input follows actual boot FIFO. */
+ #if defined(SIMHP4_USB_HOST)
+     int usbkey = bsd_usb_keyboard_getc();
+-    if (usbkey >= 0) return (t_stat)usbkey | SCPE_KFLAG;
++    if (usbkey >= 0) { bsd_keylag_input((unsigned char)usbkey,1,bsd_usb_keylag_stamp()); return (t_stat)usbkey | SCPE_KFLAG; }
+ #endif
+     /* A164 input follows the actual boot FIFO; no host input injection before it. */
+     int a164 = bsd_a164_getc();
+-    if (a164 >= 0) return (t_stat)a164 | SCPE_KFLAG;
++    if (a164 >= 0) { bsd_keylag_input((unsigned char)a164,0,bsd_a164_keylag_stamp()); return (t_stat)a164 | SCPE_KFLAG; }
+     /* bsdM5 adaptation: standalone mode has no host serial input dependency. */
+ #if !defined(CONFIG_EXAMPLES_SIMHP4_BSD_SERIAL_DEBUG)
+     return SCPE_OK;
+@@ -4135,7 +4144,9 @@
+ c = out;
+ #if defined(CONFIG_SIMHP4_NUTTX_VAX)
+ /* Physical LCD always receives the byte, irrespective of USB TX state. */
++bsd_keylag_output_begin((unsigned char)c);
+ bsd_lcd_terminal_putc((unsigned char)c);
++bsd_keylag_output_end();
+ #if defined(SIMHP4_NUTTX_C6)
+ bsd_c6_ui_observe((unsigned char)c);
+ #endif
